@@ -1,0 +1,37 @@
+NAME        := codexion
+
+SRC_DIR     := src
+INC_DIR     := include
+BUILD_DIR   := build
+
+CC          := cc
+CFLAGS      := -Wall -Wextra -I$(INC_DIR) # ADD -Werror !!
+LDFLAGS     := -pthread
+
+SRC_FILES   := main.c \
+               string_util.c \
+			   clock_util.c
+
+SRCS        := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
+OBJS        := $(SRC_FILES:%.c=$(BUILD_DIR)/%.o)
+
+.PHONY: all clean fclean re
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	$(CC) $(OBJS) $(LDFLAGS) -o $@
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+fclean: clean
+	rm -f $(NAME)
+
+re: fclean all
