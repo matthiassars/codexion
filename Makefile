@@ -5,12 +5,14 @@ INC_DIR     := include
 BUILD_DIR   := build
 
 CC          := cc
-CFLAGS      := -Wall -Wextra -I$(INC_DIR) # ADD -Werror !!
+CFLAGS      := -Wall -Wextra -I$(INC_DIR) # ADD -Werror
 LDFLAGS     := -pthread
 
 SRC_FILES   := main.c \
                string_util.c \
-			   clock_util.c
+			   clock_util.c \
+			   coder.c \
+			   codexion.c
 
 SRCS        := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
 OBJS        := $(SRC_FILES:%.c=$(BUILD_DIR)/%.o)

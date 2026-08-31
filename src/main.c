@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/08/30 10:06:39 by msars            ###   ########.fr       */
+/*   Updated: 2026/08/30 17:53:32 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,9 +25,9 @@ int	parse_inputs(int argc, char **argv, t_codexion *codexion)
 	codexion->n_compiles_req = atoi(argv[6]);
 	codexion->cooldown_time = atoi(argv[7]);
 	if (strcmp(argv[8], "fifo") == 0)
-		codexion->scheduler = FIFO;
+		codexion->scheduler_type = FIFO;
 	else if (strcmp(argv[8], "edf") == 0)
-		codexion->scheduler = EDF;
+		codexion->scheduler_type = EDF;
 	else
 		return (1);
 	return (0);
@@ -35,20 +35,27 @@ int	parse_inputs(int argc, char **argv, t_codexion *codexion)
 
 int	init_coders_dongles(t_codexion *codexion)
 {
+	int		i;
+
 	codexion->coders = malloc(codexion->n_coders * sizeof(t_coder));
-	if (!codexion->coders)
-		return (1);
 	codexion->dongles = malloc(codexion->n_coders * sizeof(t_dongle));
-	if (!codexion->dongles)
-	{
-		free(codexion->coders);
+	if (!codexion->coders || !codexion->dongles)
 		return (1);
-	}
 	memset(codexion->coders, 0, codexion->n_coders * sizeof(t_coder));
 	memset(codexion->dongles, 0, codexion->n_coders * sizeof(t_dongle));
-	codexion->time0 = get_time();
+	codexion->time0 = get_clock_time();
 	if (codexion->time0 < 0)
 		return (1);
+	i = 0;
+	while (i < codexion->n_coders)
+	{
+		codexion->coders[i].id = i;
+		codexion->dongles[i].id = i;
+		codexion->coders[i].time = codexion->time0;
+		codexion->dongles[i].time = codexion->time0;
+		codexion->coders[i].codexion = codexion;
+		i++;
+	}
 	return (0);
 }
 
@@ -69,10 +76,12 @@ int	main(int argc, char **argv)
 	if (parse_inputs(argc, argv, &codexion) != 0
 		|| init_coders_dongles(&codexion) != 0)
 	{
-		printf("Error\n");
+		fprintf(stderr, "Error\n");
+		free_coders_dongles(&codexion);
 		return (1);
 	}
-	printf("%ld\n", get_time());
+	pthread_create(&codexion.coders[0].thread, NULL, coder_thread, &codexion);
+	pthread_join(codexion.coders[0].thread, NULL);
 	free_coders_dongles(&codexion);
 	return (0);
 }
