@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/08/30 17:49:26 by msars            ###   ########.fr       */
+/*   Updated: 2026/08/31 15:55:41 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,40 +30,23 @@ typedef enum e_scheduler_type
 	EDF
 }	t_scheduler_type;
 
-typedef enum e_activity
-{
-	BE_BORED,
-	COMPILE,
-	DEBUG,
-	REFACTOR
-}	t_activity;
-
-typedef enum e_status
-{
-	READY,
-	PLUGGED,
-	COOLDOWN
-}	t_status;
-
 typedef struct s_coder
 {
 	int			id;
 	pthread_t	thread;
-	t_activity	activity;
 	int			time;
 	int			n_compiles;
-	void		*codexion;
+	void		*cdxn;
 }	t_coder;
 
 typedef struct s_dongle
 {
 	int			id;
-	pthread_t	thread;
-	t_status	status;
+	t_coder		*coder;
 	int			time;
 }	t_dongle;
 
-typedef struct s_codexion
+typedef struct s_cdxn
 {
 	time_t				time0;
 	int					n_coders;
@@ -76,11 +59,14 @@ typedef struct s_codexion
 	t_scheduler_type	scheduler_type;
 	t_coder				*coders;
 	t_dongle			*dongles;
-}	t_codexion;
+	int					is_finished;
+}	t_cdxn;
 
 int		strings_are_numeric(int n, char **strings);
-time_t	get_clock_time(void);
-time_t	get_time(t_codexion *codexion);
-void	*coder_thread(void *arg);
+time_t	get_clock();
+time_t	get_time(t_cdxn *cdxn);
+time_t	get_coder_time(int idx, t_cdxn *cdxn);
+time_t	get_dongle_time(int idx, t_cdxn *cdxn);
+void	*coder_routine(void *arg);
 
 #endif

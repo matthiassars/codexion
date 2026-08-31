@@ -12,7 +12,7 @@ SRC_FILES   := main.c \
                string_util.c \
 			   clock_util.c \
 			   coder.c \
-			   codexion.c
+			   monitor.c
 
 SRCS        := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
 OBJS        := $(SRC_FILES:%.c=$(BUILD_DIR)/%.o)
