@@ -5,10 +5,10 @@ INC_DIR     := include
 BUILD_DIR   := build
 
 CC          := cc
-CFLAGS      := -Wall -Wextra -Werror -I$(INC_DIR)
+CFLAGS      := -Wall -Wextra -Werror -I$(INC_DIR) -pthread
 LDFLAGS     := -pthread
 
-SRC_FILES   := main.c \
+SRCS        := main.c \
                string_util.c \
 			   clock_util.c \
 			   threads.c \
@@ -16,10 +16,7 @@ SRC_FILES   := main.c \
 			   dongle.c \
 			   monitor.c
 
-SRCS        := $(addprefix $(SRC_DIR)/, $(SRC_FILES))
-OBJS        := $(SRC_FILES:%.c=$(BUILD_DIR)/%.o)
-
-.PHONY: all clean fclean re
+OBJS        := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
 all: $(NAME)
 
@@ -39,3 +36,5 @@ fclean: clean
 	rm -f $(NAME)
 
 re: fclean all
+
+.PHONY: all clean fclean re
