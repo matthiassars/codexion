@@ -5,13 +5,15 @@ INC_DIR     := include
 BUILD_DIR   := build
 
 CC          := cc
-CFLAGS      := -Wall -Wextra -I$(INC_DIR) # ADD -Werror
+CFLAGS      := -Wall -Wextra -Werror -I$(INC_DIR)
 LDFLAGS     := -pthread
 
 SRC_FILES   := main.c \
                string_util.c \
 			   clock_util.c \
+			   threads.c \
 			   coder.c \
+			   dongle.c \
 			   monitor.c
 
 SRCS        := $(addprefix $(SRC_DIR)/, $(SRC_FILES))

@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/08/31 15:55:20 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/01 12:04:00 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,17 @@ int	parse_inputs(int argc, char **argv, t_cdxn *cdxn)
 	return (0);
 }
 
+void	print_syntax_error(char *program_name)
+{
+	fprintf(stderr, "Invalid syntax. Usage:\n%s "
+		"<number_of_coders> <time_to_burnout> <time_to_compile> "
+		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
+		"<dongle_cooldown> {fifo | edf}\n"
+		"The first 7 arguments must be integers >= 0. "
+		"Times are in milliseconds.\n",
+		program_name);
+}
+
 int	init_coders_dongles(t_cdxn *cdxn)
 {
 	int		i;
@@ -44,44 +55,17 @@ int	init_coders_dongles(t_cdxn *cdxn)
 	memset(cdxn->coders, 0, cdxn->n_coders * sizeof(t_coder));
 	memset(cdxn->dongles, 0, cdxn->n_coders * sizeof(t_dongle));
 	cdxn->time0 = get_clock();
-	if (cdxn->time0 < 0)
-		return (1);
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
 		cdxn->coders[i].id = i;
 		cdxn->dongles[i].id = i;
-		cdxn->coders[i].time = cdxn->time0;
-		cdxn->dongles[i].time = cdxn->time0;
+		cdxn->coders[i].dongle_l = cdxn->dongles + i;
+		cdxn->coders[i].dongle_r = cdxn->dongles + ((i + 1) % cdxn->n_coders);
 		cdxn->coders[i].cdxn = cdxn;
 		i++;
 	}
 	return (0);
-}
-
-void	create_threads(t_cdxn *cdxn)
-{
-	int	i;
-
-	i = 0;
-	while (i < cdxn->n_coders)
-	{
-		pthread_create(&cdxn->coders[i].thread, NULL, coder_routine,
-			cdxn->coders + i);
-		i++;
-	}
-}
-
-void	join_threads(t_cdxn *cdxn)
-{
-	int	i;
-
-	i = 0;
-	while (i < cdxn->n_coders)
-	{
-		pthread_join(cdxn->coders[0].thread, NULL);
-		i++;
-	}
 }
 
 void	free_coders_dongles(t_cdxn *cdxn)
@@ -98,8 +82,12 @@ int	main(int argc, char **argv)
 {
 	t_cdxn	cdxn;
 
-	if (parse_inputs(argc, argv, &cdxn) != 0
-		|| init_coders_dongles(&cdxn) != 0)
+	if (parse_inputs(argc, argv, &cdxn) != 0)
+	{
+		print_syntax_error(argv[0]);
+		return (1);
+	}
+	if (init_coders_dongles(&cdxn) != 0)
 	{
 		fprintf(stderr, "Error\n");
 		free_coders_dongles(&cdxn);
