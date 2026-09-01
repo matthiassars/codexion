@@ -5,7 +5,7 @@ INC_DIR     := include
 BUILD_DIR   := build
 
 CC          := cc
-CFLAGS      := -Wall -Wextra -Werror -I$(INC_DIR) -pthread
+CFLAGS      := -Wall -Wextra -Werror -pthread -I$(INC_DIR)
 LDFLAGS     := -pthread
 
 SRCS        := main.c \
