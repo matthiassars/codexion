@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:01 by msars             #+#    #+#             */
-/*   Updated: 2026/08/30 10:03:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/01 21:34:35 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-int	str_is_numeric(char *str)
+static int	str_is_numeric(char *str)
 {
 	while (*str)
 	{

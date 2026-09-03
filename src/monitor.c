@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 10:59:32 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/01 21:35:16 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-int	is_burned_out(int id, t_cdxn *cdxn)
+static int	is_burned_out(int id, t_cdxn *cdxn)
 {
 	return (get_time(cdxn) - cdxn->coders[id].last_compile_start
 		>= cdxn->burnout_time);

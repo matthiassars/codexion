@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:54:57 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/01 21:34:55 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	acquire_dongle(t_coder *coder, t_dongle *dongle, t_cdxn *cdxn)
+static void	acquire_dongle(t_coder *coder, t_dongle *dongle, t_cdxn *cdxn)
 {
 	while (dongle->coder != coder)
 	{
