@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/03 16:17:46 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/04 11:47:42 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,8 @@
 
 static void	acquire_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 {
-	while (dongle->coder != coder)
+	pthread_mutex_lock(&dongle->lock);
+	while (dongle->coder != coder && !cdxn->is_finished)
 	{
 		if (!dongle->coder)
 		{
@@ -22,6 +23,7 @@ static void	acquire_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 			log_coder(cdxn, coder, "has taken a dongle");
 		}
 	}
+	pthread_mutex_unlock(&dongle->lock);
 }
 
 void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)

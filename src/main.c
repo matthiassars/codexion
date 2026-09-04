@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/03 16:17:58 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/04 11:47:52 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-int	parse_inputs(int argc, char **argv, t_cdxn *cdxn)
+static int	parse_input(int argc, char **argv, t_cdxn *cdxn)
 {
 	memset(cdxn, 0, sizeof(t_cdxn));
 	if (argc != 9 || !strings_are_numeric(7, argv + 1))
@@ -33,10 +33,10 @@ int	parse_inputs(int argc, char **argv, t_cdxn *cdxn)
 	return (0);
 }
 
-void	print_syntax_error(char *program_name)
+static void	print_syntax_error(char *program_name)
 {
-	fprintf(stderr, "Invalid syntax. Usage:\n%s "
-		"<number_of_coders> <time_to_burnout> <time_to_compile> "
+	fprintf(stderr, "Invalid syntax. Usage:\n"
+		"%s <number_of_coders> <time_to_burnout> <time_to_compile> "
 		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
 		"<dongle_cooldown> {fifo | edf}\n"
 		"The first 7 arguments must be integers >= 0. "
@@ -44,7 +44,7 @@ void	print_syntax_error(char *program_name)
 		program_name);
 }
 
-int	init_coders_dongles(t_cdxn *cdxn)
+static int	init_coders_dongles(t_cdxn *cdxn)
 {
 	int		i;
 
@@ -68,7 +68,7 @@ int	init_coders_dongles(t_cdxn *cdxn)
 	return (0);
 }
 
-void	free_coders_dongles(t_cdxn *cdxn)
+static void	free_coders_dongles(t_cdxn *cdxn)
 {
 	if (cdxn->coders)
 		free(cdxn->coders);
@@ -82,7 +82,7 @@ int	main(int argc, char **argv)
 {
 	t_cdxn	cdxn;
 
-	if (parse_inputs(argc, argv, &cdxn) != 0)
+	if (parse_input(argc, argv, &cdxn) != 0)
 	{
 		print_syntax_error(argv[0]);
 		return (1);

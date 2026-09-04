@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/03 17:02:29 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/04 11:47:16 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@ void	*monitor_routine(void *arg)
 	cdxn = arg;
 	while (1)
 	{
+		pthread_mutex_lock(&cdxn->monitor_lock);
 		is_finished = 1;
 		i = 0;
 		while (i < cdxn->n_coders)
@@ -41,7 +42,10 @@ void	*monitor_routine(void *arg)
 		if (is_finished)
 		{
 			cdxn->is_finished = 1;
+			pthread_mutex_unlock(&cdxn->monitor_lock);
 			return (NULL);
 		}
+		pthread_mutex_unlock(&cdxn->monitor_lock);
+		usleep(1000);
 	}
 }
