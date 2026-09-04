@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:52:56 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/03 10:50:22 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,9 +32,10 @@ typedef enum e_scheduler_type
 
 typedef struct s_dongle
 {
-	int			id;
-	void		*coder;
-	time_t		last_compile_finish;
+	int				id;
+	void			*coder;
+	time_t			last_compile_finish;
+	pthread_mutex_t	lock;
 }	t_dongle;
 
 typedef struct s_coder
@@ -61,8 +62,10 @@ typedef struct s_cdxn
 	t_scheduler_type	scheduler_type;
 	t_coder				*coders;
 	t_dongle			*dongles;
-	pthread_t			monitor_tread;
 	int					is_finished;
+	pthread_t			monitor_tread;
+	pthread_mutex_t		monitor_lock;
+	pthread_mutex_t		log_lock;
 }	t_cdxn;
 
 // string_util:
