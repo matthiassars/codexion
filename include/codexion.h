@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:52:56 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/03 17:24:29 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,23 +30,24 @@ typedef enum e_scheduler_type
 	EDF
 }	t_scheduler_type;
 
-typedef struct s_dongle
-{
-	int			id;
-	void		*coder;
-	time_t		last_compile_finish;
-}	t_dongle;
-
 typedef struct s_coder
 {
 	int			id;
 	pthread_t	thread;
-	t_dongle	*dongle_l;
-	t_dongle	*dongle_r;
+	void		*dongle_l;
+	void		*dongle_r;
 	time_t		last_compile_start;
 	int			n_compiles;
 	void		*cdxn;
 }	t_coder;
+
+typedef struct s_dongle
+{
+	int			id;
+	t_coder		*coder;
+	t_coder		*queue[2];
+	time_t		last_compile_finish;
+}	t_dongle;
 
 typedef struct s_cdxn
 {
@@ -65,26 +66,28 @@ typedef struct s_cdxn
 	int					is_finished;
 }	t_cdxn;
 
-// string_util:
+// string_util
 int		strings_are_numeric(int n, char **strings);
 
-// clock_util:
+// clock_util
 time_t	get_clock(void);
 time_t	get_time(t_cdxn *cdxn);
 
-// threads:
+// threads
 void	create_threads(t_cdxn *cdxn);
 void	join_threads(t_cdxn *cdxn);
 
-// coder:
-void	log_coder(t_coder *coder, char *str, t_cdxn *cdxn);
+// coder
+void	log_coder( t_cdxn *cdxn, t_coder *coder, char *str);
+time_t	burnout_deadline(t_coder *coder);
+int		cmp_coders(t_coder *coder1, t_coder *coder2);
 void	*coder_routine(void *arg);
 
-// dongle:
-void	acquire_dongles(t_coder *coder, t_cdxn *cdxn);
-void	release_dongle(t_dongle *dongle, t_cdxn *cdxn);
+// dongle
+void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
+void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
 
-// monitor:
+// monitor
 void	*monitor_routine(void *arg);
 
 #endif

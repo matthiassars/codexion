@@ -6,15 +6,30 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:52:10 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/03 17:46:06 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	log_coder(t_coder *coder, char *str, t_cdxn *cdxn)
+void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
 {
 	printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
+}
+
+time_t	burnout_deadline(t_coder *coder)
+{
+	t_cdxn	*cdxn;
+
+	cdxn = coder->cdxn;
+	return (coder->last_compile_start + cdxn->burnout_time);
+}
+
+int	cmp_coders(t_coder *coder1, t_coder *coder2)
+{
+	if (burnout_deadline(coder1) == burnout_deadline(coder2))
+		return (coder1->id % 2);
+	return (burnout_deadline(coder1) < burnout_deadline(coder2));
 }
 
 void	*coder_routine(void *arg)
@@ -26,16 +41,16 @@ void	*coder_routine(void *arg)
 	cdxn = coder->cdxn;
 	while (!cdxn->is_finished)
 	{
-		acquire_dongles(coder, cdxn);
+		acquire_dongles(cdxn, coder);
 		coder->last_compile_start = get_time(cdxn);
-		log_coder(coder, "is compiling", cdxn);
+		log_coder(cdxn, coder, "is compiling");
 		usleep(cdxn->compile_time * 1000);
 		coder->n_compiles++;
-		release_dongle(coder->dongle_l, cdxn);
-		release_dongle(coder->dongle_r, cdxn);
-		log_coder(coder, "is debugging", cdxn);
+		release_dongle(cdxn, coder->dongle_l);
+		release_dongle(cdxn, coder->dongle_r);
+		log_coder(cdxn, coder, "is debugging");
 		usleep(cdxn->refactor_time * 1000);
-		log_coder(coder, "is refactoring", cdxn);
+		log_coder(cdxn, coder, "is refactoring");
 		usleep(cdxn->debug_time * 1000);
 	}
 	return (NULL);

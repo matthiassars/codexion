@@ -6,17 +6,11 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 21:35:16 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/03 17:02:29 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-static int	is_burned_out(int id, t_cdxn *cdxn)
-{
-	return (get_time(cdxn) - cdxn->coders[id].last_compile_start
-		>= cdxn->burnout_time);
-}
 
 // add pthread_mutex_lock pthread_mutex_unlock
 void	*monitor_routine(void *arg)
@@ -32,9 +26,9 @@ void	*monitor_routine(void *arg)
 		i = 0;
 		while (i < cdxn->n_coders)
 		{
-			if (is_burned_out(i, cdxn))
+			if (burnout_deadline(cdxn->coders + i) >= get_time(cdxn))
 			{
-				log_coder(cdxn->coders + i, "is burned out", cdxn);
+				log_coder(cdxn, cdxn->coders + i, "is burned out");
 				break ;
 			}
 			if (cdxn->coders[i].n_compiles < cdxn->n_compiles_req)
