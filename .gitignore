@@ -1,4 +1,4 @@
 build/ 
 codexion
 .vscode/
-*subject.pdf
+*.pdf

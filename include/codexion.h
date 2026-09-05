@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/04 11:54:43 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 15:22:25 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,7 @@ typedef struct s_coder
 	void		*dongle_l;
 	void		*dongle_r;
 	time_t		last_compile_start;
+	int			is_working;
 	int			n_compiles;
 	void		*cdxn;
 }	t_coder;

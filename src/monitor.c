@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/04 12:43:33 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 15:58:53 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 void	*monitor_routine(void *arg)
 {
 	t_cdxn	*cdxn;
+	t_coder	*coder;
 	int		is_finished;
 	int		i;
 
@@ -27,12 +28,14 @@ void	*monitor_routine(void *arg)
 		i = 0;
 		while (i < cdxn->n_coders)
 		{
-			if (burnout_deadline(cdxn->coders + i) <= get_time(cdxn))
+			coder = cdxn->coders + i;
+			if (!coder->is_working
+				&& burnout_deadline(coder) <= get_time(cdxn))
 			{
 				log_coder(cdxn, cdxn->coders + i, "is burned out");
 				break ;
 			}
-			if (cdxn->coders[i].n_compiles < cdxn->n_compiles_req)
+			if (coder->n_compiles >= cdxn->n_compiles_req)
 			{
 				is_finished = 0;
 				break ;

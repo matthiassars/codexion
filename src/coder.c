@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/03 17:46:06 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 15:31:56 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,9 @@ void	*coder_routine(void *arg)
 	cdxn = coder->cdxn;
 	while (!cdxn->is_finished)
 	{
+		coder->is_working = 0;
 		acquire_dongles(cdxn, coder);
+		coder->is_working = 1;
 		coder->last_compile_start = get_time(cdxn);
 		log_coder(cdxn, coder, "is compiling");
 		usleep(cdxn->compile_time * 1000);
