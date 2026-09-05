@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 16:48:35 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 17:32:38 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,26 +30,25 @@ typedef enum e_scheduler_type
 	EDF
 }	t_scheduler_type;
 
+typedef struct s_dongle
+{
+	int				id;
+	void			*queue[2];
+	time_t			last_compile_finish;
+	pthread_mutex_t	lock;
+}	t_dongle;
+
 typedef struct s_coder
 {
 	int			id;
 	pthread_t	thread;
-	void		*dongle_l;
-	void		*dongle_r;
+	t_dongle	*dongle_l;
+	t_dongle	*dongle_r;
 	time_t		last_compile_start;
 	int			is_working;
 	int			n_compiles;
 	void		*cdxn;
 }	t_coder;
-
-typedef struct s_dongle
-{
-	int				id;
-	t_coder			*coder;
-	t_coder			*queue[2];
-	time_t			last_compile_finish;
-	pthread_mutex_t	lock;
-}	t_dongle;
 
 typedef struct s_cdxn
 {
@@ -87,10 +86,13 @@ time_t	burnout_deadline(t_coder *coder);
 int		cmp_coders(t_coder *coder1, t_coder *coder2);
 void	*coder_routine(void *arg);
 
-// dongle
-void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
-void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
+// queue
+void	enqueue(void **queue, void *data);
+void	pop(void **queue);
 
+// dongle
+void	acquire_dongles(t_coder *coder);
+void	release_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 // monitor
 void	*monitor_routine(void *arg);
 

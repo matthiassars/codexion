@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 16:41:56 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 17:31:39 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,14 +45,14 @@ void	*coder_routine(void *arg)
 	while (!cdxn->is_finished)
 	{
 		coder->is_working = 0;
-		acquire_dongles(cdxn, coder);
+		acquire_dongles(coder);
 		coder->is_working = 1;
 		coder->last_compile_start = get_time(cdxn);
 		log_coder(cdxn, coder, "is compiling");
 		usleep(cdxn->compile_time * 1000);
 		coder->n_compiles++;
-		release_dongle(cdxn, coder->dongle_l);
-		release_dongle(cdxn, coder->dongle_r);
+		release_dongle(cdxn, coder, coder->dongle_l);
+		release_dongle(cdxn, coder, coder->dongle_r);
 		log_coder(cdxn, coder, "is debugging");
 		usleep(cdxn->refactor_time * 1000);
 		log_coder(cdxn, coder, "is refactoring");

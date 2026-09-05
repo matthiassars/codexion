@@ -6,36 +6,39 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 16:48:48 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 17:37:11 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	enqueue(t_coder **queue, t_coder *coder)
+void	enqueue(void **queue, void *data)
 {
-	t_cdxn	cdxn;
-
 	if (queue[0])
-	{
-		if (cmp_coders(queue[0], coder))
-			queue[1] = coder;
-		else
-		{
-			queue[1] = queue[0];
-			queue[0] = coder;
-		}
-	}
+		queue[1] = data;
 	else
-		queue[0] = coder;
+		queue[0] = data;
 }
 
-t_coder	*pop(t_coder **queue)
+void	enqueue_priority(void **queue, void *data)
 {
-	t_coder	*coder;
+	if (queue[0])
+		queue[1] = data;
+	// {
+	// 	if (cmp_coders(queue[0], coder))
+	// 		queue[1] = coder;
+	// 	else
+	// 	{
+	// 		queue[1] = queue[0];
+	// 		queue[0] = coder;
+	// 	}
+	// }
+	else
+		queue[0] = data;
+}
 
-	coder = queue[0];
+void	pop(void **queue)
+{
 	queue[0] = queue[1];
 	queue[1] = NULL;
-	return (coder);
 }

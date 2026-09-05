@@ -13,6 +13,7 @@ SRCS        := main.c \
 			   clock_util.c \
 			   threads.c \
 			   coder.c \
+			   queue.c \
 			   dongle.c \
 			   monitor.c
 
