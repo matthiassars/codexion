@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/03 17:46:13 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 16:48:48 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static void	enqueue(t_coder **queue, t_coder *coder)
+void	enqueue(t_coder **queue, t_coder *coder)
 {
 	t_cdxn	cdxn;
 

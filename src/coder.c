@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 15:31:56 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 16:41:56 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,10 @@
 
 void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
 {
-	printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
+	pthread_mutex_lock(&cdxn->log_lock);
+	if (!cdxn->is_finished)
+		printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
+	pthread_mutex_unlock(&cdxn->log_lock);
 }
 
 time_t	burnout_deadline(t_coder *coder)
