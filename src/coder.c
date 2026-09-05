@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 18:54:41 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 19:41:27 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,9 +59,9 @@ void	*coder_routine(void *arg)
 		release_dongle(cdxn, coder, coder->dongle_l);
 		release_dongle(cdxn, coder, coder->dongle_r);
 		log_coder(cdxn, coder, "is debugging");
-		usleep(cdxn->refactor_time * 1000);
-		log_coder(cdxn, coder, "is refactoring");
 		usleep(cdxn->debug_time * 1000);
+		log_coder(cdxn, coder, "is refactoring");
+		usleep(cdxn->refactor_time * 1000);
 	}
 	return (NULL);
 }

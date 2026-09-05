@@ -6,11 +6,26 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:23:22 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:24:46 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 19:42:58 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+void	init_mutex_cond(t_cdxn *cdxn)
+{
+	int	i;
+
+	i = 0;
+	while (i < cdxn->n_coders)
+	{
+		pthread_mutex_init(&cdxn->dongles[i].lock, NULL);
+		pthread_cond_init(&cdxn->dongles[i].queue_changed, NULL);
+		i++;
+	}
+	pthread_mutex_init(&cdxn->monitor_lock, NULL);
+	pthread_mutex_init(&cdxn->log_lock, NULL);
+}
 
 void	create_threads(t_cdxn *cdxn)
 {
@@ -37,4 +52,19 @@ void	join_threads(t_cdxn *cdxn)
 		i++;
 	}
 	pthread_join(cdxn->monitor_tread, NULL);
+}
+
+void	destroy_mutex_cond(t_cdxn *cdxn)
+{
+	int	i;
+
+	i = 0;
+	while (i < cdxn->n_coders)
+	{
+		pthread_mutex_destroy(&cdxn->dongles[i].lock);
+		pthread_cond_destroy(&cdxn->dongles[i].queue_changed);
+		i++;
+	}
+	pthread_mutex_destroy(&cdxn->monitor_lock);
+	pthread_mutex_destroy(&cdxn->log_lock);
 }

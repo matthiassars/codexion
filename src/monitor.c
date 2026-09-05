@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 16:48:43 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 19:20:39 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,20 @@ static int	is_finished(t_cdxn *cdxn)
 	return (1);
 }
 
-// add pthread_mutex_lock pthread_mutex_unlock
+static void	broadcast_dongles(t_cdxn *cdxn)
+{
+	int	i;
+
+	i = 0;
+	while (i < cdxn->n_coders)
+	{
+		pthread_mutex_lock(&cdxn->dongles[i].lock);
+		pthread_cond_broadcast(&cdxn->dongles[i].queue_changed);
+		pthread_mutex_unlock(&cdxn->dongles[i].lock);
+		i++;
+	}
+}
+
 void	*monitor_routine(void *arg)
 {
 	t_cdxn	*cdxn;
@@ -47,6 +60,7 @@ void	*monitor_routine(void *arg)
 		{
 			cdxn->is_finished = 1;
 			pthread_mutex_unlock(&cdxn->monitor_lock);
+			broadcast_dongles(cdxn);
 			return (NULL);
 		}
 		pthread_mutex_unlock(&cdxn->monitor_lock);

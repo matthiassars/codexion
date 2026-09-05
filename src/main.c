@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/04 11:47:52 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 19:43:29 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,8 +93,10 @@ int	main(int argc, char **argv)
 		free_coders_dongles(&cdxn);
 		return (1);
 	}
+	init_mutex_cond(&cdxn);
 	create_threads(&cdxn);
 	join_threads(&cdxn);
+	destroy_mutex_cond(&cdxn);
 	free_coders_dongles(&cdxn);
 	return (0);
 }

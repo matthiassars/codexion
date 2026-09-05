@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 18:03:12 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 19:43:10 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ typedef struct s_dongle
 	void			*queue[2];
 	time_t			last_compile_finish;
 	pthread_mutex_t	lock;
+	pthread_cond_t	queue_changed;
 }	t_dongle;
 
 typedef struct s_coder
@@ -77,8 +78,10 @@ time_t	get_clock(void);
 time_t	get_time(t_cdxn *cdxn);
 
 // threads
+void	init_mutex_cond(t_cdxn *cdxn);
 void	create_threads(t_cdxn *cdxn);
 void	join_threads(t_cdxn *cdxn);
+void	destroy_mutex_cond(t_cdxn *cdxn);
 
 // coder
 void	log_coder( t_cdxn *cdxn, t_coder *coder, char *str);
