@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 17:31:39 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 18:54:41 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,8 +28,13 @@ time_t	burnout_deadline(t_coder *coder)
 	return (coder->last_compile_start + cdxn->burnout_time);
 }
 
-int	cmp_coders(t_coder *coder1, t_coder *coder2)
+int	cmp_coders(void *data1, void *data2)
 {
+	t_coder	*coder1;
+	t_coder	*coder2;
+
+	coder1 = data1;
+	coder2 = data2;
 	if (burnout_deadline(coder1) == burnout_deadline(coder2))
 		return (coder1->id % 2);
 	return (burnout_deadline(coder1) < burnout_deadline(coder2));
@@ -45,7 +50,7 @@ void	*coder_routine(void *arg)
 	while (!cdxn->is_finished)
 	{
 		coder->is_working = 0;
-		acquire_dongles(coder);
+		acquire_dongles(cdxn, coder);
 		coder->is_working = 1;
 		coder->last_compile_start = get_time(cdxn);
 		log_coder(cdxn, coder, "is compiling");

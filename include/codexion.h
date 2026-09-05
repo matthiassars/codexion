@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 17:32:38 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 18:03:12 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,15 +83,16 @@ void	join_threads(t_cdxn *cdxn);
 // coder
 void	log_coder( t_cdxn *cdxn, t_coder *coder, char *str);
 time_t	burnout_deadline(t_coder *coder);
-int		cmp_coders(t_coder *coder1, t_coder *coder2);
+int		cmp_coders(void *coder1, void *coder2);
 void	*coder_routine(void *arg);
 
 // queue
 void	enqueue(void **queue, void *data);
+void	enqueue_priority(void **queue, void *data, int (*cmp)(void *, void *));
 void	pop(void **queue);
 
 // dongle
-void	acquire_dongles(t_coder *coder);
+void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
 void	release_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 // monitor
 void	*monitor_routine(void *arg);
