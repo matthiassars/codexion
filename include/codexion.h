@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/04 11:46:40 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/04 11:54:43 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,10 +43,11 @@ typedef struct s_coder
 
 typedef struct s_dongle
 {
-	int			id;
-	t_coder		*coder;
-	t_coder		*queue[2];
-	time_t		last_compile_finish;
+	int				id;
+	t_coder			*coder;
+	t_coder			*queue[2];
+	time_t			last_compile_finish;
+	pthread_mutex_t	lock;
 }	t_dongle;
 
 typedef struct s_cdxn
