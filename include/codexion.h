@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:13:57 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:27:15 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ typedef struct s_dongle
 {
 	int				id;
 	pthread_mutex_t	lock;
-	pthread_cond_t	queue_changed;
+	pthread_cond_t	wakeup_cond;
 	void			*queue[2];
 	void			*coder;
 	time_t			cooled_down_time;

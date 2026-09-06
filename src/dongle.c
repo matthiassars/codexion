@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:08:45 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:27:20 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 		queue_push(dongle->queue, coder);
 	else
 		queue_push_priority(dongle->queue, coder, cmp_coders);
-	pthread_cond_broadcast(&dongle->queue_changed);
+	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);
 }
 
@@ -30,7 +30,7 @@ void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 	pthread_mutex_lock(&dongle->lock);
 	while ((dongle->queue[0] != coder || dongle->coder)
 		&& !is_finished(cdxn))
-		pthread_cond_wait(&dongle->queue_changed, &dongle->lock);
+		pthread_cond_wait(&dongle->wakeup_cond, &dongle->lock);
 	if (dongle->queue[0] == coder)
 		dongle->coder = queue_pop(dongle->queue);
 	log_coder(cdxn, coder, "has taken a dongle");
@@ -45,6 +45,6 @@ void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
 	pthread_mutex_lock(&dongle->lock);
 	dongle->coder = NULL;
 	dongle->cooled_down_time = get_time(cdxn) + cdxn->cooldown_time;
-	pthread_cond_broadcast(&dongle->queue_changed);
+	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);
 }
