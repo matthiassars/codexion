@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:23:22 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 19:42:58 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 21:41:30 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ void	init_mutex_cond(t_cdxn *cdxn)
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
+		pthread_mutex_init(&cdxn->coders[i].lock, NULL);
 		pthread_mutex_init(&cdxn->dongles[i].lock, NULL);
 		pthread_cond_init(&cdxn->dongles[i].queue_changed, NULL);
 		i++;
@@ -61,6 +62,7 @@ void	destroy_mutex_cond(t_cdxn *cdxn)
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
+		pthread_mutex_destroy(&cdxn->coders[i].lock);
 		pthread_mutex_destroy(&cdxn->dongles[i].lock);
 		pthread_cond_destroy(&cdxn->dongles[i].queue_changed);
 		i++;

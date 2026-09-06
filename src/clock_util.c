@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:52 by msars             #+#    #+#             */
-/*   Updated: 2026/09/01 11:54:15 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 01:05:56 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,8 +17,7 @@ time_t	get_clock(void)
 {
 	t_timespec	ts;
 
-	if (clock_gettime(CLOCK, &ts) != 0)
-		return (-1);
+	clock_gettime(CLOCK, &ts);
 	return (ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 }
 

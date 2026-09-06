@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 19:43:10 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 00:07:12 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,21 +34,28 @@ typedef struct s_dongle
 {
 	int				id;
 	void			*queue[2];
-	time_t			last_compile_finish;
+	void			*coder;
+	time_t			cooled_down_time;
 	pthread_mutex_t	lock;
 	pthread_cond_t	queue_changed;
 }	t_dongle;
 
+typedef struct s_coder_data
+{
+	time_t			burnout_deadline;
+	int				is_working;
+	int				n_compiles;	
+}	t_coder_data;
+
 typedef struct s_coder
 {
-	int			id;
-	pthread_t	thread;
-	t_dongle	*dongle_l;
-	t_dongle	*dongle_r;
-	time_t		last_compile_start;
-	int			is_working;
-	int			n_compiles;
-	void		*cdxn;
+	int				id;
+	t_coder_data	data;
+	t_dongle		*dongle_l;
+	t_dongle		*dongle_r;
+	void			*cdxn;
+	pthread_t		thread;
+	pthread_mutex_t	lock;
 }	t_coder;
 
 typedef struct s_cdxn
@@ -84,19 +91,22 @@ void	join_threads(t_cdxn *cdxn);
 void	destroy_mutex_cond(t_cdxn *cdxn);
 
 // coder
-void	log_coder( t_cdxn *cdxn, t_coder *coder, char *str);
-time_t	burnout_deadline(t_coder *coder);
+void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str);
 int		cmp_coders(void *coder1, void *coder2);
 void	*coder_routine(void *arg);
 
 // queue
-void	enqueue(void **queue, void *data);
-void	enqueue_priority(void **queue, void *data, int (*cmp)(void *, void *));
-void	pop(void **queue);
+void	queue_push(void **queue, void *data);
+void	queue_push_priority(void **queue, void *data,
+			int (*cmp)(void *, void *));
+void	queue_pop(void **queue);
 
 // dongle
+void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
+void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
 void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
-void	release_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
+void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
+
 // monitor
 void	*monitor_routine(void *arg);
 

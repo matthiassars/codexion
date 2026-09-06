@@ -12,7 +12,7 @@ Run it with
 ```
 ./codexion <number_of_coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <number_of_compiles_required> <dongle_cooldown> <scheduler>
 ```
-The first 7 arguments must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` or `edf`.
+The first 7 arguments must be integers &ge; 0, `number_of_coders` must be &ge; 2. Times are in milliseconds. `scheduler` can be `fifo` or `edf`.
 
 ## Blocking Cases Handled
 

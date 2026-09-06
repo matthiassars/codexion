@@ -6,21 +6,22 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 18:30:38 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 00:14:54 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	enqueue(void **queue, void *data)
+void	queue_push(void **queue, void *data)
 {
-	if (queue[0])
-		queue[1] = data;
-	else
+	if (!queue[0])
 		queue[0] = data;
+	else
+		queue[1] = data;
 }
 
-void	enqueue_priority(void **queue, void *data, int (*cmp)(void *, void *))
+void	queue_push_priority(void **queue, void *data,
+	int (*cmp)(void *, void *))
 {
 	if (!queue[0])
 		queue[0] = data;
@@ -36,7 +37,7 @@ void	enqueue_priority(void **queue, void *data, int (*cmp)(void *, void *))
 	}
 }
 
-void	pop(void **queue)
+void	queue_pop(void **queue)
 {
 	queue[0] = queue[1];
 	queue[1] = NULL;

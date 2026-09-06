@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 19:20:39 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 22:30:31 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,20 +14,23 @@
 
 static int	is_finished(t_cdxn *cdxn)
 {
-	int		i;
-	t_coder	*coder;
+	int				i;
+	t_coder			*coder;
+	t_coder_data	data;
 
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
 		coder = cdxn->coders + i;
-		if (!coder->is_working
-			&& burnout_deadline(coder) <= get_time(cdxn))
+		pthread_mutex_lock(&coder->lock);
+		data = coder->data;
+		pthread_mutex_unlock(&coder->lock);
+		if (!data.is_working && data.burnout_deadline <= get_time(cdxn))
 		{
 			log_coder(cdxn, cdxn->coders + i, "is burned out");
 			return (1);
 		}
-		if (coder->n_compiles < cdxn->n_compiles_req)
+		if (data.n_compiles < cdxn->n_compiles_req)
 			return (0);
 		i++;
 	}

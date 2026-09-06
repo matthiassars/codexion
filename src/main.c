@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 19:43:29 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/05 23:57:18 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ static int	parse_input(int argc, char **argv, t_cdxn *cdxn)
 	if (argc != 9 || !strings_are_numeric(7, argv + 1))
 		return (1);
 	cdxn->n_coders = atoi(argv[1]);
+	if (cdxn->n_coders < 2)
+		return (1);
 	cdxn->burnout_time = atoi(argv[2]);
 	cdxn->compile_time = atoi(argv[3]);
 	cdxn->debug_time = atoi(argv[4]);
@@ -39,7 +41,8 @@ static void	print_syntax_error(char *program_name)
 		"%s <number_of_coders> <time_to_burnout> <time_to_compile> "
 		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
 		"<dongle_cooldown> {fifo | edf}\n"
-		"The first 7 arguments must be integers >= 0. "
+		"The first 7 arguments must be integers >= 0, "
+		"<number_of_coders> must be >= 2. "
 		"Times are in milliseconds.\n",
 		program_name);
 }
@@ -60,6 +63,7 @@ static int	init_coders_dongles(t_cdxn *cdxn)
 	{
 		cdxn->coders[i].id = i;
 		cdxn->dongles[i].id = i;
+		cdxn->coders[i].data.burnout_deadline = cdxn->burnout_time;
 		cdxn->coders[i].dongle_l = cdxn->dongles + i;
 		cdxn->coders[i].dongle_r = cdxn->dongles + ((i + 1) % cdxn->n_coders);
 		cdxn->coders[i].cdxn = cdxn;
