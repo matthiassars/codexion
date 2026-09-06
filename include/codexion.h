@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 10:09:35 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 11:22:25 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,6 @@
 # include <stdlib.h>
 # include <stdio.h>
 # include <string.h>
-
-# define CLOCK CLOCK_MONOTONIC
 
 typedef struct timespec	t_timespec;
 
