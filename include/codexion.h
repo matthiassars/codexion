@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 11:22:25 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 21:38:24 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,8 +71,8 @@ typedef struct s_cdxn
 	t_dongle			*dongles;
 	int					is_finished;
 	pthread_t			monitor_tread;
-	pthread_mutex_t		monitor_lock;
 	pthread_mutex_t		log_lock;
+	pthread_mutex_t		finished_lock;
 }	t_cdxn;
 
 // string_util
@@ -106,6 +106,8 @@ void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
 void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
 
 // monitor
+int		is_finished(t_cdxn *cdxn);
+void	set_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
 
 #endif

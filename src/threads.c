@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:23:22 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 21:41:30 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 21:38:15 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,8 +24,8 @@ void	init_mutex_cond(t_cdxn *cdxn)
 		pthread_cond_init(&cdxn->dongles[i].queue_changed, NULL);
 		i++;
 	}
-	pthread_mutex_init(&cdxn->monitor_lock, NULL);
 	pthread_mutex_init(&cdxn->log_lock, NULL);
+	pthread_mutex_init(&cdxn->finished_lock, NULL);
 }
 
 void	create_threads(t_cdxn *cdxn)
@@ -67,6 +67,6 @@ void	destroy_mutex_cond(t_cdxn *cdxn)
 		pthread_cond_destroy(&cdxn->dongles[i].queue_changed);
 		i++;
 	}
-	pthread_mutex_destroy(&cdxn->monitor_lock);
 	pthread_mutex_destroy(&cdxn->log_lock);
+	pthread_mutex_destroy(&cdxn->finished_lock);
 }

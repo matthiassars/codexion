@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/05 22:30:31 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 21:39:18 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static int	is_finished(t_cdxn *cdxn)
+static int	check_if_finished(t_cdxn *cdxn)
 {
 	int				i;
 	t_coder			*coder;
@@ -51,6 +51,23 @@ static void	broadcast_dongles(t_cdxn *cdxn)
 	}
 }
 
+int	is_finished(t_cdxn *cdxn)
+{
+	int	is_finished;
+
+	pthread_mutex_lock(&cdxn->finished_lock);
+	is_finished = cdxn->is_finished;
+	pthread_mutex_unlock(&cdxn->finished_lock);
+	return (is_finished);
+}
+
+void	set_finished(t_cdxn *cdxn)
+{
+	pthread_mutex_lock(&cdxn->finished_lock);
+	cdxn->is_finished = 1;
+	pthread_mutex_unlock(&cdxn->finished_lock);
+}
+
 void	*monitor_routine(void *arg)
 {
 	t_cdxn	*cdxn;
@@ -58,15 +75,12 @@ void	*monitor_routine(void *arg)
 	cdxn = arg;
 	while (1)
 	{
-		pthread_mutex_lock(&cdxn->monitor_lock);
-		if (is_finished(cdxn))
+		if (check_if_finished(cdxn))
 		{
-			cdxn->is_finished = 1;
-			pthread_mutex_unlock(&cdxn->monitor_lock);
+			set_finished(cdxn);
 			broadcast_dongles(cdxn);
 			return (NULL);
 		}
-		pthread_mutex_unlock(&cdxn->monitor_lock);
 		usleep(1000);
 	}
 }
