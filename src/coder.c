@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 01:15:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 10:22:48 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,9 +34,7 @@ int	cmp_coders(void *data1, void *data2)
 		= coder2->data.burnout_deadline - coder1->data.burnout_deadline;
 	pthread_mutex_unlock(&coder1->lock);
 	pthread_mutex_unlock(&coder2->lock);
-	if (diff_burnout_deadline == 0)
-		return (coder1->id % 2);
-	return (diff_burnout_deadline > 0);
+	return (diff_burnout_deadline >= 0);
 }
 
 void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
