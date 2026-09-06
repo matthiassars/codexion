@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 00:07:12 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 10:09:35 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,10 +96,10 @@ int		cmp_coders(void *coder1, void *coder2);
 void	*coder_routine(void *arg);
 
 // queue
-void	queue_push(void **queue, void *data);
-void	queue_push_priority(void **queue, void *data,
+void	queue_push(void **queue, void *value);
+void	queue_push_priority(void **queue, void *value,
 			int (*cmp)(void *, void *));
-void	queue_pop(void **queue);
+void	*queue_pop(void **queue);
 
 // dongle
 void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
