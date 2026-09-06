@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 21:58:32 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:13:57 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ typedef struct s_coder_data
 {
 	time_t	burnout_deadline;
 	int		is_working;
-	int		n_compiles;	
+	int		n_compiles;
 }	t_coder_data;
 
 typedef struct s_coder

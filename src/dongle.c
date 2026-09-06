@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 21:37:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:08:45 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 
 	pthread_mutex_lock(&dongle->lock);
 	while ((dongle->queue[0] != coder || dongle->coder)
-		&& is_finished(cdxn))
+		&& !is_finished(cdxn))
 		pthread_cond_wait(&dongle->queue_changed, &dongle->lock);
 	if (dongle->queue[0] == coder)
 		dongle->coder = queue_pop(dongle->queue);
