@@ -22,10 +22,7 @@ Run it with
 ```
 The first 7 arguments must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` or `edf`.
 
-This will print a series of log messages to the standard output, describing state changes the coders.
-
-### Example
-
+This will print a series of log messages to the standard output, describing state changes the coders, for example:
 ```
 $ ./codexion 2 1000 100 100 100 2 100 fifo
 0 1 has taken a dongle
@@ -50,6 +47,10 @@ $ ./codexion 2 1000 100 100 100 2 100 fifo
 701 1 has taken a dongle
 ```
 
+The program should run without any threading errors. This can be checked with Helgrind:
+```
+valgrind --tool=helgrind ./codexion <arguments>
+```
 ## Blocking Cases Handled
 
 ## Thread Synchronization Mechanisms
@@ -58,5 +59,6 @@ $ ./codexion 2 1000 100 100 100 2 100 fifo
 
 * <https://www.geeksforgeeks.org/c/multithreading-in-c/>
 * <https://en.wikipedia.org/wiki/Dining_philosophers_problem>
+* <https://valgrind.org/docs/manual/hg-manual.html>
 
 LLMs (Claude and a bit of Gemini) were used to bounce ideas, to help with pthread concepts and syntax, setting up the Makefile and debugging.

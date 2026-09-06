@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 21:39:18 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:00:41 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,13 +61,6 @@ int	is_finished(t_cdxn *cdxn)
 	return (is_finished);
 }
 
-void	set_finished(t_cdxn *cdxn)
-{
-	pthread_mutex_lock(&cdxn->finished_lock);
-	cdxn->is_finished = 1;
-	pthread_mutex_unlock(&cdxn->finished_lock);
-}
-
 void	*monitor_routine(void *arg)
 {
 	t_cdxn	*cdxn;
@@ -77,7 +70,9 @@ void	*monitor_routine(void *arg)
 	{
 		if (check_if_finished(cdxn))
 		{
-			set_finished(cdxn);
+			pthread_mutex_lock(&cdxn->finished_lock);
+			cdxn->is_finished = 1;
+			pthread_mutex_unlock(&cdxn->finished_lock);
 			broadcast_dongles(cdxn);
 			return (NULL);
 		}

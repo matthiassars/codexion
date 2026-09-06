@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 21:38:51 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 21:50:39 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,12 @@
 
 void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
 {
-	pthread_mutex_lock(&cdxn->log_lock);
 	if (!is_finished(cdxn))
+	{
+		pthread_mutex_lock(&cdxn->log_lock);
 		printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
-	pthread_mutex_unlock(&cdxn->log_lock);
+		pthread_mutex_unlock(&cdxn->log_lock);
+	}
 }
 
 int	cmp_coders(void *data1, void *data2)
@@ -73,8 +75,8 @@ static void	compile(t_cdxn *cdxn, t_coder *coder)
 
 void	*coder_routine(void *arg)
 {
-	t_coder		*coder;
-	t_cdxn		*cdxn;
+	t_coder	*coder;
+	t_cdxn	*cdxn;
 
 	coder = arg;
 	cdxn = coder->cdxn;

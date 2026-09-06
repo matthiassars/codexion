@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 21:38:24 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 21:58:32 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,29 +31,29 @@ typedef enum e_scheduler_type
 typedef struct s_dongle
 {
 	int				id;
+	pthread_mutex_t	lock;
+	pthread_cond_t	queue_changed;
 	void			*queue[2];
 	void			*coder;
 	time_t			cooled_down_time;
-	pthread_mutex_t	lock;
-	pthread_cond_t	queue_changed;
 }	t_dongle;
 
 typedef struct s_coder_data
 {
-	time_t			burnout_deadline;
-	int				is_working;
-	int				n_compiles;	
+	time_t	burnout_deadline;
+	int		is_working;
+	int		n_compiles;	
 }	t_coder_data;
 
 typedef struct s_coder
 {
 	int				id;
-	t_coder_data	data;
+	void			*cdxn;
 	t_dongle		*dongle_l;
 	t_dongle		*dongle_r;
-	void			*cdxn;
 	pthread_t		thread;
 	pthread_mutex_t	lock;
+	t_coder_data	data;
 }	t_coder;
 
 typedef struct s_cdxn
@@ -69,10 +69,10 @@ typedef struct s_cdxn
 	t_scheduler_type	scheduler_type;
 	t_coder				*coders;
 	t_dongle			*dongles;
-	int					is_finished;
 	pthread_t			monitor_tread;
 	pthread_mutex_t		log_lock;
 	pthread_mutex_t		finished_lock;
+	int					is_finished;
 }	t_cdxn;
 
 // string_util
@@ -107,7 +107,6 @@ void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
 
 // monitor
 int		is_finished(t_cdxn *cdxn);
-void	set_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
 
 #endif
