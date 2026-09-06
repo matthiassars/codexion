@@ -51,6 +51,7 @@ The program should run without any threading errors. This can be checked with He
 ```
 valgrind --tool=helgrind ./codexion <arguments>
 ```
+
 ## Blocking Cases Handled
 
 ## Thread Synchronization Mechanisms
