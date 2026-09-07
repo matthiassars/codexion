@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:27:20 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:30:50 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 	log_coder(cdxn, coder, "has taken a dongle");
 	remaining = dongle->cooled_down_time - get_time(cdxn);
 	pthread_mutex_unlock(&dongle->lock);
-	if (remaining > 0 && is_finished(cdxn))
+	if (remaining > 0 && !is_finished(cdxn))
 		usleep(remaining * 1000);
 }
 

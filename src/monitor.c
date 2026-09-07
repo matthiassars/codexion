@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:27:15 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/06 22:32:34 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,11 @@
 static int	check_if_finished(t_cdxn *cdxn)
 {
 	int				i;
+	int				finished;
 	t_coder			*coder;
 	t_coder_data	data;
 
+	finished = 1;
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
@@ -31,10 +33,10 @@ static int	check_if_finished(t_cdxn *cdxn)
 			return (1);
 		}
 		if (data.n_compiles < cdxn->n_compiles_req)
-			return (0);
+			finished = 0;
 		i++;
 	}
-	return (1);
+	return (finished);
 }
 
 static void	broadcast_dongles(t_cdxn *cdxn)

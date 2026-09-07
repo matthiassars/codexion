@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:18:12 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/07 00:20:27 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ static void	print_syntax_error(char *program_name)
 
 static int	init_coders_dongles(t_cdxn *cdxn)
 {
-	int		i;
+	int	i;
 
 	cdxn->coders = malloc(cdxn->n_coders * sizeof(t_coder));
 	cdxn->dongles = malloc(cdxn->n_coders * sizeof(t_dongle));
