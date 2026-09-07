@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 22:35:06 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/07 12:56:45 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,10 +28,20 @@ int	cmp_coders(void *c1, void *c2)
 	t_coder	*coder2;
 	time_t	diff_burnout_deadline;
 
+	if (c1 == c2)
+		return (1);
 	coder1 = c1;
 	coder2 = c2;
-	pthread_mutex_lock(&coder1->lock);
-	pthread_mutex_lock(&coder2->lock);
+	if (coder1->id < coder2->id)
+	{
+		pthread_mutex_lock(&coder1->lock);
+		pthread_mutex_lock(&coder2->lock);
+	}
+	else
+	{
+		pthread_mutex_lock(&coder2->lock);
+		pthread_mutex_lock(&coder1->lock);
+	}
 	diff_burnout_deadline
 		= coder2->data.burnout_deadline - coder1->data.burnout_deadline;
 	pthread_mutex_unlock(&coder1->lock);
