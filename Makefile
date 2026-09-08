@@ -9,13 +9,14 @@ CFLAGS      := -Wall -Wextra -Werror -pthread -I$(INC_DIR)
 LDFLAGS     := -pthread
 
 SRCS        := main.c \
+               init.c \
                string_util.c \
-			   clock_util.c \
-			   threads.c \
-			   coder.c \
-			   queue.c \
-			   dongle.c \
-			   monitor.c
+               clock_util.c \
+               threads.c \
+               coder.c \
+               queue.c \
+               dongle.c \
+               monitor.c
 
 OBJS        := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 

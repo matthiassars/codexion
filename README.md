@@ -28,6 +28,10 @@ The program should run without any threading errors. This can be checked with He
 ```
 valgrind --tool=helgrind ./codexion <arguments>
 ```
+or DRD:
+```
+valgrind --tool=drd ./codexion <arguments>
+```
 
 ## Blocking Cases Handled
 

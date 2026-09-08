@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/07 12:56:45 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/08 15:57:43 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,16 +22,12 @@ void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
 	}
 }
 
-int	cmp_coders(void *c1, void *c2)
+int	cmp_coders(	t_coder *coder1, t_coder *coder2)
 {
-	t_coder	*coder1;
-	t_coder	*coder2;
 	time_t	diff_burnout_deadline;
 
-	if (c1 == c2)
+	if (coder1 == coder2)
 		return (1);
-	coder1 = c1;
-	coder2 = c2;
 	if (coder1->id < coder2->id)
 	{
 		pthread_mutex_lock(&coder1->lock);
@@ -54,20 +50,12 @@ void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 	pthread_mutex_lock(&coder->lock);
 	coder->data.is_working = 0;
 	pthread_mutex_unlock(&coder->lock);
-	if (coder->id % 2 == 0)
-	{
-		enqueue_for_dongle(cdxn, coder, coder->dongle_l);
-		enqueue_for_dongle(cdxn, coder, coder->dongle_r);
-		wait_for_dongle(cdxn, coder->dongle_l, coder);
-		wait_for_dongle(cdxn, coder->dongle_r, coder);
-	}
-	else
-	{
-		enqueue_for_dongle(cdxn, coder, coder->dongle_r);
-		enqueue_for_dongle(cdxn, coder, coder->dongle_l);
-		wait_for_dongle(cdxn, coder->dongle_r, coder);
-		wait_for_dongle(cdxn, coder->dongle_l, coder);
-	}
+	enqueue_for_dongle(cdxn, coder, coder->dongle1);
+	enqueue_for_dongle(cdxn, coder, coder->dongle2);
+	wait_for_dongle(cdxn, coder->dongle1, coder);
+	wait_for_dongle(cdxn, coder->dongle2, coder);
+	take_dongle(cdxn, coder->dongle1, coder);
+	take_dongle(cdxn, coder->dongle2, coder);
 }
 
 static void	compile(t_cdxn *cdxn, t_coder *coder)
@@ -94,8 +82,8 @@ void	*coder_routine(void *arg)
 	{
 		acquire_dongles(cdxn, coder);
 		compile(cdxn, coder);
-		release_dongle(cdxn, coder->dongle_l);
-		release_dongle(cdxn, coder->dongle_r);
+		release_dongle(cdxn, coder->dongle1);
+		release_dongle(cdxn, coder->dongle2);
 		log_coder(cdxn, coder, "is debugging");
 		usleep(cdxn->debug_time * 1000);
 		log_coder(cdxn, coder, "is refactoring");

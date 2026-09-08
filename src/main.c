@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/07 00:20:27 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/08 16:07:16 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,41 +40,6 @@ static void	print_syntax_error(char *program_name)
 		"<dongle_cooldown> {fifo | edf}\n"
 		"The first 7 arguments must be integers >= 0. "
 		"Times are in milliseconds.\n", program_name);
-}
-
-static int	init_coders_dongles(t_cdxn *cdxn)
-{
-	int	i;
-
-	cdxn->coders = malloc(cdxn->n_coders * sizeof(t_coder));
-	cdxn->dongles = malloc(cdxn->n_coders * sizeof(t_dongle));
-	if (!cdxn->coders || !cdxn->dongles)
-		return (1);
-	memset(cdxn->coders, 0, cdxn->n_coders * sizeof(t_coder));
-	memset(cdxn->dongles, 0, cdxn->n_coders * sizeof(t_dongle));
-	cdxn->time0 = get_clock();
-	i = 0;
-	while (i < cdxn->n_coders)
-	{
-		cdxn->coders[i].id = i;
-		cdxn->dongles[i].id = i;
-		cdxn->coders[i].data.burnout_deadline = cdxn->burnout_time;
-		cdxn->coders[i].dongle_l = cdxn->dongles + i;
-		cdxn->coders[i].dongle_r = cdxn->dongles + ((i + 1) % cdxn->n_coders);
-		cdxn->coders[i].cdxn = cdxn;
-		i++;
-	}
-	return (0);
-}
-
-static void	free_coders_dongles(t_cdxn *cdxn)
-{
-	if (cdxn->coders)
-		free(cdxn->coders);
-	cdxn->coders = NULL;
-	if (cdxn->dongles)
-		free(cdxn->dongles);
-	cdxn->dongles = NULL;
 }
 
 int	main(int argc, char **argv)

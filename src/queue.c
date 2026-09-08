@@ -6,43 +6,43 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/06 10:10:17 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/08 15:47:40 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	queue_push(void **queue, void *value)
+void	queue_push(t_coder **queue, t_coder *coder)
 {
 	if (!queue[0])
-		queue[0] = value;
+		queue[0] = coder;
 	else
-		queue[1] = value;
+		queue[1] = coder;
 }
 
-void	queue_push_priority(void **queue, void *value,
-	int (*cmp)(void *, void *))
+void	queue_push_priority(t_coder **queue, t_coder *coder,
+	int (*cmp)(t_coder *, t_coder *))
 {
 	if (!queue[0])
-		queue[0] = value;
+		queue[0] = coder;
 	else
 	{
-		if (cmp(queue[0], value))
-			queue[1] = value;
+		if (cmp(queue[0], coder))
+			queue[1] = coder;
 		else
 		{
 			queue[1] = queue[0];
-			queue[0] = value;
+			queue[0] = coder;
 		}
 	}
 }
 
-void	*queue_pop(void **queue)
+void	*queue_pop(t_coder **queue)
 {
-	void	*value;
+	t_coder	*coder;
 
-	value = queue[0];
+	coder = queue[0];
 	queue[0] = queue[1];
 	queue[1] = NULL;
-	return (value);
+	return (coder);
 }
