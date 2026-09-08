@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 15:47:40 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/08 21:59:36 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,12 +37,8 @@ void	queue_push_priority(t_coder **queue, t_coder *coder,
 	}
 }
 
-void	*queue_pop(t_coder **queue)
+void	queue_pop(t_coder **queue)
 {
-	t_coder	*coder;
-
-	coder = queue[0];
 	queue[0] = queue[1];
 	queue[1] = NULL;
-	return (coder);
 }
