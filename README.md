@@ -22,30 +22,7 @@ Run it with
 ```
 The first 7 arguments must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` or `edf`.
 
-This will print a series of log messages to the standard output, describing state changes the coders, for example:
-```
-$ ./codexion 2 1000 100 100 100 2 100 fifo
-0 1 has taken a dongle
-0 1 has taken a dongle
-0 1 is compiling
-100 1 is debugging
-100 2 has taken a dongle
-200 1 is refactoring
-200 2 has taken a dongle
-200 2 is compiling
-301 2 is debugging
-301 1 has taken a dongle
-401 2 is refactoring
-401 1 has taken a dongle
-401 1 is compiling
-501 1 is debugging
-501 2 has taken a dongle
-601 1 is refactoring
-601 2 has taken a dongle
-601 2 is compiling
-701 2 is debugging
-701 1 has taken a dongle
-```
+This will print a series of log messages to the standard output, describing state changes the coders.
 
 The program should run without any threading errors. This can be checked with Helgrind:
 ```
