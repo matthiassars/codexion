@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 21:58:26 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 12:17:50 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,8 @@ struct s_dongle
 	pthread_mutex_t	lock;
 	pthread_cond_t	wakeup_cond;
 	t_coder			*queue[2];
-	int				in_use;
+	t_coder			*coder;
+	int				cooled_down;
 	time_t			cooled_down_time;
 };
 
@@ -87,7 +88,6 @@ time_t	get_clock(void);
 time_t	get_time(t_cdxn *cdxn);
 
 // init
-void	assign_dongles(t_cdxn *cdxn, int idx);
 int		init_coders_dongles(t_cdxn *cdxn);
 void	free_coders_dongles(t_cdxn *cdxn);
 
@@ -106,9 +106,10 @@ void	*coder_routine(void *arg);
 void	queue_push(t_coder **queue, t_coder *coder);
 void	queue_push_priority(t_coder **queue, t_coder *coder,
 			int (*cmp)(t_coder *, t_coder *));
-void	queue_pop(t_coder **queue);
+t_coder	*queue_pop(t_coder **queue);
 
 // dongle
+void	check_dongles_cooled_down(t_cdxn *cdxn);
 void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
 void	take_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);

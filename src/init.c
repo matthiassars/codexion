@@ -6,13 +6,13 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/08 16:02:09 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 16:07:00 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 11:39:40 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	assign_dongles(t_cdxn *cdxn, int idx)
+static void	assign_dongles(t_cdxn *cdxn, int idx)
 {
 	t_dongle	*dongle_l;
 	t_dongle	*dongle_r;
@@ -48,8 +48,8 @@ int	init_coders_dongles(t_cdxn *cdxn)
 		cdxn->coders[i].id = i;
 		cdxn->dongles[i].id = i;
 		cdxn->coders[i].data.burnout_deadline = cdxn->burnout_time;
-		assign_dongles(cdxn, i);
 		cdxn->coders[i].cdxn = cdxn;
+		assign_dongles(cdxn, i);
 		i++;
 	}
 	return (0);

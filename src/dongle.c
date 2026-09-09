@@ -6,11 +6,29 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 22:38:44 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 12:24:53 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+void	check_dongles_cooled_down(t_cdxn *cdxn)
+{
+	int	i;
+	int	cooled_down;
+
+	i = 0;
+	while (i < cdxn->n_coders)
+	{
+		pthread_mutex_lock(&cdxn->dongles[i].lock);
+		cooled_down = cdxn->dongles[i].cooled_down_time <= get_time(cdxn);
+		if (cooled_down != cdxn->dongles[i].cooled_down)
+			pthread_cond_broadcast(&cdxn->dongles[i].wakeup_cond);
+		cdxn->dongles[i].cooled_down = cooled_down;
+		pthread_mutex_unlock(&cdxn->dongles[i].lock);
+		i++;
+	}
+}
 
 void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 {
@@ -25,22 +43,18 @@ void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 
 void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 {
-	time_t	remaining;
-
 	pthread_mutex_lock(&dongle->lock);
-	while ((dongle->queue[0] != coder || dongle->in_use)
+	while ((dongle->queue[0] != coder || dongle->coder
+			|| !dongle->cooled_down)
 		&& !is_finished(cdxn))
 		pthread_cond_wait(&dongle->wakeup_cond, &dongle->lock);
-	remaining = dongle->cooled_down_time - get_time(cdxn);
 	pthread_mutex_unlock(&dongle->lock);
-	if (remaining > 0 && !is_finished(cdxn))
-		usleep(remaining * 1000);
 }
 
 void	take_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 {
 	pthread_mutex_lock(&dongle->lock);
-	dongle->in_use = 1;
+	dongle->coder = queue_pop(dongle->queue);
 	pthread_mutex_unlock(&dongle->lock);
 	log_coder(cdxn, coder, "has taken a dongle");
 }
@@ -48,8 +62,8 @@ void	take_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->lock);
-	queue_pop(dongle->queue);
-	dongle->in_use = 0;
+	dongle->coder = NULL;
+	dongle->cooled_down = 0;
 	dongle->cooled_down_time = get_time(cdxn) + cdxn->cooldown_time;
 	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);

@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 22:05:48 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 12:02:00 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,7 @@ void	*monitor_routine(void *arg)
 			broadcast_dongles(cdxn);
 			return (NULL);
 		}
+		check_dongles_cooled_down(cdxn);
 		usleep(1000);
 	}
 }

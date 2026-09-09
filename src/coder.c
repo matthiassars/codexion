@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 15:57:43 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 12:24:43 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
 	}
 }
 
-int	cmp_coders(	t_coder *coder1, t_coder *coder2)
+int	cmp_coders(t_coder *coder1, t_coder *coder2)
 {
 	time_t	diff_burnout_deadline;
 
