@@ -6,11 +6,25 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/09 12:50:00 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 14:50:46 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+int	dongles_available(t_coder *coder)
+{
+	int	dongle1_available;
+	int	dongle2_available;
+
+	pthread_mutex_lock(&coder->dongle1->lock);
+	dongle1_available = coder->dongle1->queue[0] == coder && coder->dongle1->coder == NULL && coder->dongle1->cooled_down;
+	pthread_mutex_unlock(&coder->dongle1->lock);
+	pthread_mutex_lock(&coder->dongle2->lock);
+	dongle2_available = coder->dongle2->queue[0] == coder && coder->dongle2->coder == NULL && coder->dongle2->cooled_down;
+	pthread_mutex_unlock(&coder->dongle2->lock);
+	return (dongle1_available && dongle1_available);
+}
 
 void	check_dongles_cooled_down(t_cdxn *cdxn)
 {

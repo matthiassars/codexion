@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/09 12:50:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 14:50:52 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,6 +109,7 @@ void	queue_push_priority(t_coder **queue, t_coder *coder,
 t_coder	*queue_pop(t_coder **queue);
 
 // dongle
+int		dongles_available(t_coder *coder);
 void	check_dongles_cooled_down(t_cdxn *cdxn);
 void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
