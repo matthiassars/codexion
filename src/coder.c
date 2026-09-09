@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/09 12:24:43 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/09 12:49:51 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,8 +54,8 @@ void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 	enqueue_for_dongle(cdxn, coder, coder->dongle2);
 	wait_for_dongle(cdxn, coder->dongle1, coder);
 	wait_for_dongle(cdxn, coder->dongle2, coder);
-	take_dongle(cdxn, coder->dongle1, coder);
-	take_dongle(cdxn, coder->dongle2, coder);
+	dongle_to_coder(cdxn, coder->dongle1);
+	dongle_to_coder(cdxn, coder->dongle2);
 }
 
 static void	compile(t_cdxn *cdxn, t_coder *coder)
