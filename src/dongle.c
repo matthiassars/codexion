@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 12:13:48 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 12:23:33 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,9 +36,9 @@ void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->lock);
 	if (cdxn->scheduler_type == FIFO)
-		queue_push(dongle->queue, coder);
+		queue_push_fifo(dongle->queue, coder);
 	else
-		queue_push_priority(dongle->queue, coder, cmp_coders);
+		queue_push_edf(dongle->queue, coder);
 	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);
 }
