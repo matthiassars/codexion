@@ -6,34 +6,11 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 12:14:47 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 12:53:23 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-int	cmp_coders(t_coder *coder1, t_coder *coder2)
-{
-	time_t	diff_burnout_deadline;
-
-	if (coder1 == coder2)
-		return (1);
-	if (coder1->id < coder2->id)
-	{
-		pthread_mutex_lock(&coder1->lock);
-		pthread_mutex_lock(&coder2->lock);
-	}
-	else
-	{
-		pthread_mutex_lock(&coder2->lock);
-		pthread_mutex_lock(&coder1->lock);
-	}
-	diff_burnout_deadline
-		= coder2->data.burnout_deadline - coder1->data.burnout_deadline;
-	pthread_mutex_unlock(&coder1->lock);
-	pthread_mutex_unlock(&coder2->lock);
-	return (diff_burnout_deadline >= 0);
-}
 
 static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 {
