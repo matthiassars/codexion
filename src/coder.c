@@ -6,21 +6,11 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/09 14:52:37 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 12:14:47 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
-{
-	if (!is_finished(cdxn))
-	{
-		pthread_mutex_lock(&cdxn->log_lock);
-		printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
-		pthread_mutex_unlock(&cdxn->log_lock);
-	}
-}
 
 int	cmp_coders(t_coder *coder1, t_coder *coder2)
 {
@@ -45,7 +35,7 @@ int	cmp_coders(t_coder *coder1, t_coder *coder2)
 	return (diff_burnout_deadline >= 0);
 }
 
-void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
+static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
 	coder->data.is_working = 0;
@@ -72,6 +62,16 @@ static void	compile(t_cdxn *cdxn, t_coder *coder)
 	pthread_mutex_lock(&coder->lock);
 	coder->data.n_compiles++;
 	pthread_mutex_unlock(&coder->lock);
+}
+
+static void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
+{
+	pthread_mutex_lock(&dongle->lock);
+	dongle->coder = NULL;
+	dongle->cooled_down = 0;
+	dongle->cooled_down_time = get_time(cdxn) + cdxn->cooldown_time;
+	pthread_cond_broadcast(&dongle->wakeup_cond);
+	pthread_mutex_unlock(&dongle->lock);
 }
 
 void	*coder_routine(void *arg)

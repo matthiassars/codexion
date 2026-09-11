@@ -16,7 +16,8 @@ SRCS        := main.c \
                coder.c \
                queue.c \
                dongle.c \
-               monitor.c
+               monitor.c \
+               log.c
 
 OBJS        := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 

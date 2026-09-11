@@ -1,0 +1,23 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   log.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/09/11 12:11:14 by msars             #+#    #+#             */
+/*   Updated: 2026/09/11 12:11:24 by msars            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "codexion.h"
+
+void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str)
+{
+	if (!is_finished(cdxn))
+	{
+		pthread_mutex_lock(&cdxn->log_lock);
+		printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);
+		pthread_mutex_unlock(&cdxn->log_lock);
+	}
+}

@@ -6,11 +6,29 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/09 12:02:00 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 12:08:19 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static void	check_dongles_cooled_down(t_cdxn *cdxn)
+{
+	int	i;
+	int	cooled_down;
+
+	i = 0;
+	while (i < cdxn->n_coders)
+	{
+		pthread_mutex_lock(&cdxn->dongles[i].lock);
+		cooled_down = cdxn->dongles[i].cooled_down_time <= get_time(cdxn);
+		if (cooled_down != cdxn->dongles[i].cooled_down)
+			pthread_cond_broadcast(&cdxn->dongles[i].wakeup_cond);
+		cdxn->dongles[i].cooled_down = cooled_down;
+		pthread_mutex_unlock(&cdxn->dongles[i].lock);
+		i++;
+	}
+}
 
 static int	check_if_finished(t_cdxn *cdxn)
 {
