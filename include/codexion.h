@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 12:23:43 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 17:08:23 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ struct s_dongle
 	pthread_cond_t	wakeup_cond;
 	t_coder			*queue[2];
 	t_coder			*coder;
-	int				cooled_down;
+	int				cooling_down;
 	time_t			cooled_down_time;
 };
 
@@ -99,8 +99,6 @@ void	destroy_mutex_cond(t_cdxn *cdxn);
 
 // coder
 void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str);
-int		cmp_coders(t_coder *coder1, t_coder *coder2);
-void	*coder_routine(void *arg);
 
 // queue
 void	queue_push_fifo(t_coder **queue, t_coder *coder);
@@ -111,10 +109,13 @@ t_coder	*queue_pop(t_coder **queue);
 int		dongles_available(t_coder *coder);
 void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
-void	dongle_to_coder(t_cdxn *cdxn, t_dongle *dongle);
+void	dongle_to_coder(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
 
 // monitor
 int		is_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
+
+// log
+void	*coder_routine(void *arg);
 
 #endif

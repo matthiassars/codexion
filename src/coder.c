@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 12:53:23 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 17:08:40 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,8 +24,8 @@ static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 		wait_for_dongle(cdxn, coder->dongle1, coder);
 		wait_for_dongle(cdxn, coder->dongle2, coder);
 	}
-	dongle_to_coder(cdxn, coder->dongle1);
-	dongle_to_coder(cdxn, coder->dongle2);
+	dongle_to_coder(cdxn, coder->dongle1, coder);
+	dongle_to_coder(cdxn, coder->dongle2, coder);
 }
 
 static void	compile(t_cdxn *cdxn, t_coder *coder)
@@ -45,7 +45,7 @@ static void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->lock);
 	dongle->coder = NULL;
-	dongle->cooled_down = 0;
+	dongle->cooling_down = 1;
 	dongle->cooled_down_time = get_time(cdxn) + cdxn->cooldown_time;
 	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);
