@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 12:23:33 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/11 13:12:02 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,6 +57,6 @@ void	dongle_to_coder(t_cdxn *cdxn, t_dongle *dongle)
 	while (dongle->queue[0] == dongle->coder && !is_finished(cdxn))
 		pthread_cond_wait(&dongle->wakeup_cond, &dongle->lock);
 	dongle->coder = queue_pop(dongle->queue);
-	pthread_mutex_unlock(&dongle->lock);
 	log_coder(cdxn, dongle->coder, "has taken a dongle");
+	pthread_mutex_unlock(&dongle->lock);
 }
