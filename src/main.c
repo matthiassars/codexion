@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 16:07:16 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 11:19:21 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ static void	print_syntax_error(char *program_name)
 	fprintf(stderr, "Invalid syntax. Usage:\n"
 		"%s <number_of_coders> <time_to_burnout> <time_to_compile> "
 		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
-		"<dongle_cooldown> {fifo | edf}\n"
+		"<dongle_cooldown_time> {fifo | edf}\n"
 		"The first 7 arguments must be integers >= 0. "
 		"Times are in milliseconds.\n", program_name);
 }

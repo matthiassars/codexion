@@ -14,15 +14,28 @@ The goal of this project is to learn about proper multithreading and mutexes. In
 
 ## Instructions
 
-Build the program with `make`. The usual `make` rules are implemented.
+### Build
+
+Build the program with `make`.
+
+The usual `make` rules are implemented: `codexion` / `all` (default), `clean`, `fclean` and `re`.
+
+### Run
 
 Run it with
 ```
-./codexion <number_of_coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <number_of_compiles_required> <dongle_cooldown> <scheduler>
+./codexion <number_of_coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <number_of_compiles_required> <dongle_cooldown_time> <scheduler>
 ```
-The first 7 arguments must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` or `edf`.
+The arguments (except for `scheduler`) must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` (first in first out) or `edf` (earliest deadline first).
 
-This will print a series of log messages to the standard output, describing state changes the coders.
+This will print a series of log messages to the standard output, describing state changes of the coders.
+
+For example:
+```
+./codexion 4 2000 100 100 100 3 100 edf
+```
+
+### Check for Data Races
 
 The program should run without any threading errors. This can be checked with Helgrind:
 ```
@@ -37,7 +50,11 @@ valgrind --tool=drd ./codexion <arguments>
 
 ### Threads
 
-As said, there's a thread for each coder, plus a monitoring thread. The latter checks if the simulation is finished, i.e. one of the coders if burned out of if all the coders have reached their target. Furthermore, it checks de dongle's cooldown times and updates their cooldown state.
+As said, there's a thread for each coder, plus a monitoring thread.
+
+A coder thread goes through a cycle of acquiring dongles, compiling, releasing dongles, debugging and refactoring.
+
+The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out of if all the coders have reached their target. Furthermore, it checks de dongle's cooldown times and updates their cooldown state.
 
 ### Mutexes
 
@@ -47,7 +64,7 @@ There is also a mutex for the log messages, and one for reading and changing the
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in it's own lil' struct: `is_working`, `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. It then evaluates the data after unlocking, so the mutex is held only long enough to get a consistent snapshot, and the monitor never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state is put in it's own lil' struct: `is_working`, `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
@@ -62,7 +79,7 @@ The Coffmann conditions are necessary conditions for system for a deadlock to ha
 * *Mutual Exclusion:* The dongles can be used by only one coder at a time. So this one holds.
 * *Hold and Wait:* The coders wait for both dongles to be free; only then they take them. This one is broken.
 * *No Preemption:* Coders can't take dongles away from each other. This one holds.
-* *Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
+* *Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs `s_dongle *`: `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
 
 ### Starvation Prevention
 

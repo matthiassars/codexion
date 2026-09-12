@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 17:08:23 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 11:01:25 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,17 +20,18 @@
 # include <stdio.h>
 # include <string.h>
 
-typedef struct timespec		t_timespec;
-typedef struct s_coder_data	t_coder_data;
-typedef struct s_coder		t_coder;
-typedef struct s_dongle		t_dongle;
-typedef struct s_cdxn		t_cdxn;
+typedef struct timespec			t_timespec;
+typedef enum e_scheduler_type	t_scheduler_type;
+typedef struct s_coder_data		t_coder_data;
+typedef struct s_coder			t_coder;
+typedef struct s_dongle			t_dongle;
+typedef struct s_cdxn			t_cdxn;
 
-typedef enum e_scheduler_type
+enum e_scheduler_type
 {
 	FIFO,
 	EDF
-}	t_scheduler_type;
+};
 
 struct s_dongle
 {
@@ -98,7 +99,7 @@ void	join_threads(t_cdxn *cdxn);
 void	destroy_mutex_cond(t_cdxn *cdxn);
 
 // coder
-void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str);
+void	*coder_routine(void *arg);
 
 // queue
 void	queue_push_fifo(t_coder **queue, t_coder *coder);
@@ -116,6 +117,6 @@ int		is_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
 
 // log
-void	*coder_routine(void *arg);
+void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str);
 
 #endif
