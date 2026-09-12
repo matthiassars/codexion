@@ -76,22 +76,15 @@ There is a pthread condition for each dongle. This will get a broadcast if the d
 
 The Coffmann conditions are necessary conditions for system for a deadlock to happen. If we can break at least one of them, our system can't deadlock.
 
-#### 1. Mutual Exclusion
+*Mutual Exclusion:* The dongles can be used by only one coder at a time. So this one holds.
 
-The dongles can be used by only one coder at a time. So this one holds.
+*Hold and Wait:* The coders wait for both dongles to be free; only then they take them. This one is broken.
 
-#### 2. Hold and Wait
+*No Preemption:* Coders can't take dongles away from each other. This one holds.
 
-The coders wait for both dongles to be free; only then they take them. This one is broken.
+*Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs `s_dongle *`: `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
 
-#### 3. No Preemption
-
-Coders can't take dongles away from each other. This one holds.
-
-#### 4. Circular wait
-The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs `s_dongle *`: `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
-
-Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first.
+Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. So also here this Coffmann condition is broken.
 
 ### Starvation Prevention
 
