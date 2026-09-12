@@ -84,7 +84,7 @@ The Coffmann conditions are necessary conditions for system for a deadlock to ha
 
 *Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs `s_dongle *`: `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
 
-Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. So also here this Coffmann condition is broken.
+Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. This breaks circularity, so also here this Coffmann condition is broken.
 
 ### Starvation Prevention
 
