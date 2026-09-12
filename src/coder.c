@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 18:44:14 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 18:47:44 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,8 +14,6 @@
 
 static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 {
-	pthread_mutex_lock(&coder->lock);
-	pthread_mutex_unlock(&coder->lock);
 	enqueue_for_dongle(cdxn, coder, coder->dongle1);
 	enqueue_for_dongle(cdxn, coder, coder->dongle2);
 	while (!dongles_available(coder) && !is_finished(cdxn))
