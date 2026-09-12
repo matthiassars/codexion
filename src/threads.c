@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:23:22 by msars             #+#    #+#             */
-/*   Updated: 2026/09/08 15:47:50 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 12:04:48 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,8 @@ void	create_threads(t_cdxn *cdxn)
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
+		cdxn->coders[i].data.burnout_deadline
+			= get_time(cdxn) + cdxn->burnout_time;
 		pthread_create(&cdxn->coders[i].thread, NULL,
 			coder_routine, cdxn->coders + i);
 		i++;
