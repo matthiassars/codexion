@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 11:01:25 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 18:43:40 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,6 @@ struct s_dongle
 struct s_coder_data
 {
 	time_t	burnout_deadline;
-	int		is_working;
 	int		n_compiles;
 };
 

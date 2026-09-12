@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 16:07:57 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 18:44:02 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ static int	check_if_finished(t_cdxn *cdxn)
 		pthread_mutex_lock(&coder->lock);
 		coder_d = coder->data;
 		pthread_mutex_unlock(&coder->lock);
-		if (!coder_d.is_working && coder_d.burnout_deadline <= get_time(cdxn))
+		if (coder_d.burnout_deadline <= get_time(cdxn))
 		{
 			log_coder(cdxn, cdxn->coders + i, "is burned out");
 			return (1);

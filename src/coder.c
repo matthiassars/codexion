@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/11 17:08:40 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/12 18:44:14 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
-	coder->data.is_working = 0;
 	pthread_mutex_unlock(&coder->lock);
 	enqueue_for_dongle(cdxn, coder, coder->dongle1);
 	enqueue_for_dongle(cdxn, coder, coder->dongle2);
@@ -31,7 +30,6 @@ static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 static void	compile(t_cdxn *cdxn, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
-	coder->data.is_working = 1;
 	coder->data.burnout_deadline = get_time(cdxn) + cdxn->burnout_time;
 	log_coder(cdxn, coder, "is compiling");
 	pthread_mutex_unlock(&coder->lock);
