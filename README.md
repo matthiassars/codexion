@@ -6,11 +6,11 @@
 
 "Codexion" is a variation of the "Dining Philosophers Problem".
 
-Here, we have a number of coders in a circle with as many USB dongles between each pair of coders. They alternatively compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left an right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
+Here, we have a number of coders inn a circle, with one USB dongle placed between each adjacent pair of coders. They alternately compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left an right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
 
 The coders pitifully burn out of boredom if they haven't been compiling for too long. The simulation ends when all coders have done a certain number of compilations, or when a poor coder burns out.
 
-The goal of this project is to learn about proper multithreading and mutexes. In short: there is a thread for each coder plus a monitoring thread. Data races are prevented by
+The goal of this project is to learn about proper multithreading and mutexes. In short: there is a thread for each coder plus a monitoring thread. Data races are prevented by locking and unlocking mutexes for reading and writing data.
 
 ## Instructions
 
@@ -54,7 +54,7 @@ As said, there's a thread for each coder, plus a monitoring thread.
 
 A coder thread goes through a cycle of acquiring dongles, compiling, releasing dongles, debugging and refactoring.
 
-The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out of if all the coders have reached their target. Furthermore, it checks de dongle's cooldown times and updates their cooldown state.
+The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out or if all the coders have reached their target. Furthermore, it checks the dongle's cooldown times and updates their cooldown state.
 
 ### Mutexes
 
@@ -64,7 +64,7 @@ There is also a mutex for the log messages, and one for reading and changing the
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in it's own lil' struct: `is_working`, `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state is put in its own lil' struct: `is_working`, `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
@@ -74,7 +74,7 @@ There is a pthread condition for each dongle. This will get a broadcast if the d
 
 ### Deadlock Prevention
 
-The Coffmann conditions are necessary conditions for system for a deadlock to happen. If we can break at least one of them, our system can't deadlock.
+The Coffman conditions are necessary conditions for a deadlock to occur in a system. If we can break at least one of them, our system can't deadlock.
 
 *Mutual Exclusion:* The dongles can be used by only one coder at a time. So this one holds.
 
@@ -82,9 +82,9 @@ The Coffmann conditions are necessary conditions for system for a deadlock to ha
 
 *No Preemption:* Coders can't take dongles away from each other. This one holds.
 
-*Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs `s_dongle *`: `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
+*Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
 
-Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. This breaks circularity, so also here this Coffmann condition is broken.
+Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. This breaks circularity, so also here this Coffman condition is broken.
 
 ### Starvation Prevention
 
@@ -96,7 +96,7 @@ The dongles' cooldown times are monitored in the monitoring thread. Their `cooli
 
 ### Burnout Detection
 
-The monitoring thread also monitors if one of the coders if burned out and if all the coders have reached their target.
+The monitoring thread also monitors if one of the coders is burned out and if all the coders have reached their target.
 
 If this is detected, the flag `is_finished` in `struct s_cdxn` is set to `1` and the thread is finished. The flag is read in the coder threads and the loops in there are stopped. Furthermore, a condition is broadcast to all the dongles, which is received in the waiting loops (where the coders wait for the dongles), so there's no unnecessary waiting at the end of the simulation.
 
