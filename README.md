@@ -88,7 +88,7 @@ Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemen
 
 ### Starvation Prevention
 
-Burnout is prevented by FIFO and EDF scheduling, given feasible time parameters. (Because the coders have all the same compile, debug, refactor and burnout times and the dongles have all the same cooldown times, FIFO and EDF will result in the same behavior.)
+Burnout is prevented by FIFO and EDF scheduling, given feasible time parameters.
 
 ### Cooldown Handling
 
