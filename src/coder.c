@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 12:51:48 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 13:00:54 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,7 @@ void	*coder_routine(void *arg)
 		acquire_dongles(cdxn, coder);
 		reset_burnout_deadline(cdxn, coder);
 		do_thing(cdxn, coder, "is compiling", cdxn->compile_time);
+		inrc_n_compiles(coder);
 		release_dongle(cdxn, coder->dongle1);
 		release_dongle(cdxn, coder->dongle2);
 		do_thing(cdxn, coder, "is debugging", cdxn->debug_time);
