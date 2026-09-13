@@ -6,20 +6,20 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 15:35:20 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 22:25:03 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-void	reset_burnout_deadline(t_cdxn *cdxn, t_coder *coder)
+static void	reset_burnout_deadline(t_cdxn *cdxn, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
 	coder->data.burnout_deadline = get_time(cdxn) + cdxn->burnout_time;
 	pthread_mutex_unlock(&coder->lock);
 }
 
-int	inrc_n_compiles(t_coder *coder)
+static int	incr_n_compilers(t_coder *coder)
 {
 	int	n_compiles;
 
@@ -30,12 +30,12 @@ int	inrc_n_compiles(t_coder *coder)
 	return (n_compiles);
 }
 
-void	do_thing(t_cdxn *cdxn, t_coder *coder, char *thing, time_t duration)
+static void	do_thing(t_cdxn *cdxn, t_coder *coder, char *thing, time_t duration)
 {
 	t_timespec	ts;
 	int			is_done;
 
-	ts_set_deadline(&ts, duration);
+	set_deadline(&ts, duration);
 	log_message(cdxn, coder, thing);
 	pthread_mutex_lock(&coder->lock);
 	is_done = 0;
@@ -57,7 +57,7 @@ void	*coder_routine(void *arg)
 		acquire_dongles(cdxn, coder);
 		reset_burnout_deadline(cdxn, coder);
 		do_thing(cdxn, coder, "is compiling", cdxn->compile_time);
-		inrc_n_compiles(coder);
+		incr_n_compilers(coder);
 		release_dongle(cdxn, coder->dongle1);
 		release_dongle(cdxn, coder->dongle2);
 		do_thing(cdxn, coder, "is debugging", cdxn->debug_time);

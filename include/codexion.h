@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 21:52:37 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 22:23:55 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,7 +87,7 @@ int		strings_are_numeric(int n, char **strings);
 // clock_util
 time_t	get_clock(void);
 time_t	get_time(t_cdxn *cdxn);
-void	ts_set_deadline(struct timespec *ts, int duration);
+void	set_deadline(struct timespec *ts, int duration);
 int		is_passed(t_timespec *ts);
 
 // init

@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 21:51:17 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 22:23:55 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,7 @@ void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->lock);
 	dongle->coder = NULL;
-	ts_set_deadline(&dongle->cooled_down_time, cdxn->cooldown_time);
+	set_deadline(&dongle->cooled_down_time, cdxn->cooldown_time);
 	pthread_cond_broadcast(&dongle->wakeup_cond);
 	pthread_mutex_unlock(&dongle->lock);
 }
