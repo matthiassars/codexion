@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 18:36:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 18:44:35 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ void	enqueue_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
 	pthread_mutex_unlock(&dongle->lock);
 }
 
-static int	get_dongle_available(t_dongle *dongle, t_coder *coder)
+static int	get_dongle_is_available(t_dongle *dongle, t_coder *coder)
 {
 	return (dongle->queue[0] == coder && dongle->coder == NULL
 		&& is_passed(&dongle->cooled_down_time));
@@ -32,7 +32,7 @@ static int	get_dongle_available(t_dongle *dongle, t_coder *coder)
 static void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 {
 	pthread_mutex_lock(&dongle->lock);
-	while (!get_dongle_available(dongle, coder) && !get_is_finished(cdxn))
+	while (!get_dongle_is_available(dongle, coder) && !get_is_finished(cdxn))
 		pthread_cond_timedwait(&dongle->wakeup_cond,
 			&dongle->lock, &dongle->cooled_down_time);
 	pthread_mutex_unlock(&dongle->lock);
@@ -55,8 +55,8 @@ void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
 		wait_for_dongle(cdxn, coder->dongle2, coder);
 		pthread_mutex_lock(&coder->dongle1->lock);
 		pthread_mutex_lock(&coder->dongle2->lock);
-		if (get_dongle_available(coder->dongle1, coder)
-			&& get_dongle_available(coder->dongle2, coder))
+		if (get_dongle_is_available(coder->dongle1, coder)
+			&& get_dongle_is_available(coder->dongle2, coder))
 		{
 			take_dongle(cdxn, coder->dongle1);
 			take_dongle(cdxn, coder->dongle2);
