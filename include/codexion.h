@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 21:51:37 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 21:52:37 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,9 +85,7 @@ struct s_cdxn
 int		strings_are_numeric(int n, char **strings);
 
 // clock_util
-// return the system clock time in milliseconds
 time_t	get_clock(void);
-// return the time since simulation
 time_t	get_time(t_cdxn *cdxn);
 void	ts_set_deadline(struct timespec *ts, int duration);
 int		is_passed(t_timespec *ts);
