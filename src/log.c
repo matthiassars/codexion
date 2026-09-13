@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 12:11:14 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 12:18:30 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 13:12:35 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 void	log_message(t_cdxn *cdxn, t_coder *coder, char *str)
 {
-	if (!get_if_finished(cdxn))
+	if (!get_is_finished(cdxn))
 	{
 		pthread_mutex_lock(&cdxn->log_lock);
 		printf("%ld %d %s\n", get_time(cdxn), coder->id + 1, str);

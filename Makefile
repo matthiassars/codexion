@@ -9,7 +9,7 @@ CFLAGS      := -Wall -Wextra -Werror -pthread -I$(INC_DIR)
 LDFLAGS     := -pthread
 
 SRCS        := main.c \
-               init.c \
+               init_free.c \
                string_util.c \
                clock_util.c \
                threads.c \

@@ -6,29 +6,11 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 12:58:23 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 14:00:15 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-static void	check_dongles_cooling_down(t_cdxn *cdxn)
-{
-	int	i;
-	int	cooling_down;
-
-	i = 0;
-	while (i < cdxn->n_coders)
-	{
-		pthread_mutex_lock(&cdxn->dongles[i].lock);
-		cooling_down = cdxn->dongles[i].cooled_down_time > get_time(cdxn);
-		if (cooling_down != cdxn->dongles[i].cooling_down)
-			pthread_cond_broadcast(&cdxn->dongles[i].wakeup_cond);
-		cdxn->dongles[i].cooling_down = cooling_down;
-		pthread_mutex_unlock(&cdxn->dongles[i].lock);
-		i++;
-	}
-}
 
 static int	check_if_finished(t_cdxn *cdxn)
 {
@@ -74,7 +56,7 @@ static void	broadcast_coders_dongles(t_cdxn *cdxn)
 	}
 }
 
-int	get_if_finished(t_cdxn *cdxn)
+int	get_is_finished(t_cdxn *cdxn)
 {
 	int	is_finished;
 
@@ -99,7 +81,6 @@ void	*monitor_routine(void *arg)
 			broadcast_coders_dongles(cdxn);
 			return (NULL);
 		}
-		check_dongles_cooling_down(cdxn);
 		usleep(1000);
 	}
 }

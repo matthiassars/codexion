@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 12:31:49 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 15:25:27 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@ typedef struct timespec			t_timespec;
 typedef enum e_scheduler_type	t_scheduler_type;
 typedef struct s_coder_data		t_coder_data;
 typedef struct s_coder			t_coder;
+typedef struct s_dongle_data	t_dongle_data;
 typedef struct s_dongle			t_dongle;
 typedef struct s_cdxn			t_cdxn;
 
@@ -40,8 +41,7 @@ struct s_dongle
 	pthread_cond_t	wakeup_cond;
 	t_coder			*queue[2];
 	t_coder			*coder;
-	int				cooling_down;
-	time_t			cooled_down_time;
+	t_timespec		cooled_down_time;
 };
 
 struct s_coder_data
@@ -89,7 +89,9 @@ int		strings_are_numeric(int n, char **strings);
 time_t	get_clock(void);
 // return the time since simulation
 time_t	get_time(t_cdxn *cdxn);
-void	get_deadline_ts(struct timespec *ts, int duration);
+void	ts_set_deadline(struct timespec *ts, int duration);
+int		is_passed(t_timespec *ts);
+
 
 // init
 int		init_coders_dongles(t_cdxn *cdxn);
@@ -115,7 +117,7 @@ void	queue_push_edf(t_coder **queue, t_coder *coder);
 t_coder	*queue_pop(t_coder **queue);
 
 // monitor
-int		get_if_finished(t_cdxn *cdxn);
+int		get_is_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
 
 // log

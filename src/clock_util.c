@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:52 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 12:37:32 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 15:25:11 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ time_t	get_time(t_cdxn *cdxn)
 	return (get_clock() - cdxn->time0);
 }
 
-void	get_deadline_ts(struct timespec *ts, int duration)
+void	ts_set_deadline(t_timespec *ts, int duration)
 {
 	clock_gettime(CLOCK_REALTIME, ts);
 	ts->tv_sec += duration / 1000;
@@ -35,4 +35,13 @@ void	get_deadline_ts(struct timespec *ts, int duration)
 		ts->tv_sec++;
 		ts->tv_nsec -= 1000000000L;
 	}
+}
+
+int	is_passed(t_timespec *ts)
+{
+	t_timespec	now;
+
+	clock_gettime(CLOCK_REALTIME, &now);
+	return (ts->tv_sec < now.tv_sec
+		|| (ts->tv_sec == now.tv_sec && ts->tv_nsec < now.tv_nsec));
 }
