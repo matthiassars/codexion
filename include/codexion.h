@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 15:25:27 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 21:51:37 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,7 +91,6 @@ time_t	get_clock(void);
 time_t	get_time(t_cdxn *cdxn);
 void	ts_set_deadline(struct timespec *ts, int duration);
 int		is_passed(t_timespec *ts);
-
 
 // init
 int		init_coders_dongles(t_cdxn *cdxn);
