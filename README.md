@@ -112,5 +112,6 @@ As said, there's a mutex for logs. This prevents interleaving of log messages.
 * <https://en.wikipedia.org/wiki/Dining_philosophers_problem>
 * <https://www.geeksforgeeks.org/computer-networks/conditions-for-deadlock-in-distributed-system/>
 * <https://valgrind.org/docs/manual/hg-manual.html>
+* <https://valgrind.org/docs/manual/drd-manual.html>
 
 LLMs (Claude and a bit of Gemini) were used to bounce ideas, to help with pthread concepts and syntax, setting up the Makefile and debugging.
