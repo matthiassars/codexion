@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 18:43:40 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 12:31:49 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,7 @@ struct s_coder
 	t_dongle		*dongle2;
 	pthread_t		thread;
 	pthread_mutex_t	lock;
+	pthread_cond_t	wakeup_cond;
 	t_coder_data	data;
 };
 
@@ -84,8 +85,11 @@ struct s_cdxn
 int		strings_are_numeric(int n, char **strings);
 
 // clock_util
+// return the system clock time in milliseconds
 time_t	get_clock(void);
+// return the time since simulation
 time_t	get_time(t_cdxn *cdxn);
+void	get_deadline_ts(struct timespec *ts, int duration);
 
 // init
 int		init_coders_dongles(t_cdxn *cdxn);
@@ -100,22 +104,21 @@ void	destroy_mutex_cond(t_cdxn *cdxn);
 // coder
 void	*coder_routine(void *arg);
 
+// dongle
+void	enqueue_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
+void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
+void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
+
 // queue
 void	queue_push_fifo(t_coder **queue, t_coder *coder);
 void	queue_push_edf(t_coder **queue, t_coder *coder);
 t_coder	*queue_pop(t_coder **queue);
 
-// dongle
-int		dongles_available(t_coder *coder);
-void	enqueue_for_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
-void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
-void	dongle_to_coder(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder);
-
 // monitor
-int		is_finished(t_cdxn *cdxn);
+int		get_if_finished(t_cdxn *cdxn);
 void	*monitor_routine(void *arg);
 
 // log
-void	log_coder(t_cdxn *cdxn, t_coder *coder, char *str);
+void	log_message(t_cdxn *cdxn, t_coder *coder, char *str);
 
 #endif

@@ -6,27 +6,30 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 11:31:42 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 11:52:14 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static time_t	get_burnout_deadline(t_coder *coder)
+int	cmp_coders(t_coder *coder1, t_coder *coder2)
 {
-	time_t	deadline;
+	t_coder_data	coder1_d;
+	t_coder_data	coder2_d;
 
-	pthread_mutex_lock(&coder->lock);
-	deadline = coder->data.burnout_deadline;
-	pthread_mutex_unlock(&coder->lock);
-	return (deadline);
-}
-
-static int	cmp_coders(t_coder *coder1, t_coder *coder2)
-{
-	if (get_burnout_deadline(coder1) == get_burnout_deadline(coder2))
-		return (coder1->id <= coder2->id);
-	return (get_burnout_deadline(coder1) <= get_burnout_deadline(coder2));
+	pthread_mutex_lock(&coder1->lock);
+	coder1_d = coder1->data;
+	pthread_mutex_unlock(&coder1->lock);
+	pthread_mutex_lock(&coder2->lock);
+	coder1_d = coder2->data;
+	pthread_mutex_unlock(&coder2->lock);
+	if (coder1_d.burnout_deadline == coder2_d.burnout_deadline)
+	{
+		if (coder1_d.n_compiles == coder2_d.n_compiles)
+			return (coder1->id <= coder2->id);
+		return (coder1_d.n_compiles < coder2_d.n_compiles);
+	}
+	return (coder1_d.burnout_deadline < coder2_d.burnout_deadline);
 }
 
 void	queue_push_fifo(t_coder **queue, t_coder *coder)

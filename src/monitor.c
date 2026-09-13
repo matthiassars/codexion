@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 18:44:02 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 12:18:27 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ static int	check_if_finished(t_cdxn *cdxn)
 		pthread_mutex_unlock(&coder->lock);
 		if (coder_d.burnout_deadline <= get_time(cdxn))
 		{
-			log_coder(cdxn, cdxn->coders + i, "is burned out");
+			log_message(cdxn, cdxn->coders + i, "is burned out");
 			return (1);
 		}
 		if (coder_d.n_compiles < cdxn->n_compiles_req)
@@ -57,13 +57,16 @@ static int	check_if_finished(t_cdxn *cdxn)
 	return (finished);
 }
 
-static void	broadcast_dongles(t_cdxn *cdxn)
+static void	broadcast_coders_dongles(t_cdxn *cdxn)
 {
 	int	i;
 
 	i = 0;
 	while (i < cdxn->n_coders)
 	{
+		pthread_mutex_lock(&cdxn->coders[i].lock);
+		pthread_cond_broadcast(&cdxn->coders[i].wakeup_cond);
+		pthread_mutex_unlock(&cdxn->coders[i].lock);
 		pthread_mutex_lock(&cdxn->dongles[i].lock);
 		pthread_cond_broadcast(&cdxn->dongles[i].wakeup_cond);
 		pthread_mutex_unlock(&cdxn->dongles[i].lock);
@@ -71,7 +74,7 @@ static void	broadcast_dongles(t_cdxn *cdxn)
 	}
 }
 
-int	is_finished(t_cdxn *cdxn)
+int	get_if_finished(t_cdxn *cdxn)
 {
 	int	is_finished;
 
@@ -93,7 +96,7 @@ void	*monitor_routine(void *arg)
 			pthread_mutex_lock(&cdxn->finished_lock);
 			cdxn->is_finished = 1;
 			pthread_mutex_unlock(&cdxn->finished_lock);
-			broadcast_dongles(cdxn);
+			broadcast_coders_dongles(cdxn);
 			return (NULL);
 		}
 		check_dongles_cooling_down(cdxn);

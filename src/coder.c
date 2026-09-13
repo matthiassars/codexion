@@ -6,45 +6,43 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/12 18:47:44 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/13 12:51:48 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static void	acquire_dongles(t_cdxn *cdxn, t_coder *coder)
-{
-	enqueue_for_dongle(cdxn, coder, coder->dongle1);
-	enqueue_for_dongle(cdxn, coder, coder->dongle2);
-	while (!dongles_available(coder) && !is_finished(cdxn))
-	{
-		wait_for_dongle(cdxn, coder->dongle1, coder);
-		wait_for_dongle(cdxn, coder->dongle2, coder);
-	}
-	dongle_to_coder(cdxn, coder->dongle1, coder);
-	dongle_to_coder(cdxn, coder->dongle2, coder);
-}
-
-static void	compile(t_cdxn *cdxn, t_coder *coder)
+void	reset_burnout_deadline(t_cdxn *cdxn, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
 	coder->data.burnout_deadline = get_time(cdxn) + cdxn->burnout_time;
-	log_coder(cdxn, coder, "is compiling");
-	pthread_mutex_unlock(&coder->lock);
-	usleep(cdxn->compile_time * 1000);
-	pthread_mutex_lock(&coder->lock);
-	coder->data.n_compiles++;
 	pthread_mutex_unlock(&coder->lock);
 }
 
-static void	release_dongle(t_cdxn *cdxn, t_dongle *dongle)
+int	inrc_n_compiles(t_coder *coder)
 {
-	pthread_mutex_lock(&dongle->lock);
-	dongle->coder = NULL;
-	dongle->cooling_down = 1;
-	dongle->cooled_down_time = get_time(cdxn) + cdxn->cooldown_time;
-	pthread_cond_broadcast(&dongle->wakeup_cond);
-	pthread_mutex_unlock(&dongle->lock);
+	int	n_compiles;
+
+	pthread_mutex_lock(&coder->lock);
+	coder->data.n_compiles++;
+	n_compiles = coder->data.n_compiles;
+	pthread_mutex_unlock(&coder->lock);
+	return (n_compiles);
+}
+
+void	do_thing(t_cdxn *cdxn, t_coder *coder, char *thing, time_t duration)
+{
+	t_timespec	ts;
+	int			is_done;
+
+	get_deadline_ts(&ts, duration);
+	log_message(cdxn, coder, thing);
+	pthread_mutex_lock(&coder->lock);
+	is_done = 0;
+	while (!is_done && !get_if_finished(cdxn))
+		is_done = pthread_cond_timedwait(
+				&coder->wakeup_cond, &coder->lock, &ts);
+	pthread_mutex_unlock(&coder->lock);
 }
 
 void	*coder_routine(void *arg)
@@ -54,16 +52,17 @@ void	*coder_routine(void *arg)
 
 	coder = arg;
 	cdxn = coder->cdxn;
-	while (!is_finished(cdxn))
+	while (!get_if_finished(cdxn))
 	{
+		enqueue_dongle(cdxn, coder, coder->dongle1);
+		enqueue_dongle(cdxn, coder, coder->dongle2);
 		acquire_dongles(cdxn, coder);
-		compile(cdxn, coder);
+		reset_burnout_deadline(cdxn, coder);
+		do_thing(cdxn, coder, "is compiling", cdxn->compile_time);
 		release_dongle(cdxn, coder->dongle1);
 		release_dongle(cdxn, coder->dongle2);
-		log_coder(cdxn, coder, "is debugging");
-		usleep(cdxn->debug_time * 1000);
-		log_coder(cdxn, coder, "is refactoring");
-		usleep(cdxn->refactor_time * 1000);
+		do_thing(cdxn, coder, "is debugging", cdxn->debug_time);
+		do_thing(cdxn, coder, "is refactoring", cdxn->refactor_time);
 	}
 	return (NULL);
 }
