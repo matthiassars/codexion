@@ -4,13 +4,13 @@
 
 ## Description
 
-"Codexion" is a variation of the "Dining Philosophers Problem".
+"Codexion" is a variation of the ["Dining Philosophers Problem"](#ref_wikip_philo).
 
-Here, we have a number of coders inn a circle, with one USB dongle placed between each adjacent pair of coders. They alternately compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left an right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
+Here, we have a number of coders in a circle, with one USB dongle placed between each adjacent pair of coders. They alternately compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left an right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
 
 The coders pitifully burn out of boredom if they haven't been compiling for too long. The simulation ends when all coders have done a certain number of compilations, or when a poor coder burns out.
 
-The goal of this project is to learn about proper multithreading and mutexes. In short: there is a thread for each coder plus a monitoring thread. Data races are prevented by locking and unlocking mutexes for reading and writing data.
+The goal of this project is to learn about proper [multithreading](#ref_gfg_multithr) and mutexes. In short: there is a thread for each coder plus a monitoring thread. Data races are prevented by locking and unlocking mutexes for reading and writing data.
 
 ## Instructions
 
@@ -18,7 +18,7 @@ The goal of this project is to learn about proper multithreading and mutexes. In
 
 Build the program with `make`.
 
-The usual `make` rules are implemented: `codexion` / `all` (default), `clean`, `fclean` and `re`.
+The usual `make` rules are implemented: `codexion` / `all` (default), `clean`, `fclean` and `re`. There is also a rule `tsan`; see below.
 
 ### Run
 
@@ -37,30 +37,38 @@ For example:
 
 ### Check for Data Races
 
-The program should run without any threading errors. This can be checked with DRD, Helgrind or ThreadSanitizer.
+The program should run without any threading errors. This can be checked with [ThreadSanitizer](#ref_tsan) and the Valgrind tools [DRD](#ref_drd) and [Helgrind](#ref_hg) (although there's an issue with that one).
+
+#### ThreadSanitizer
+
+For ThreadSanitizer, there is a `make` rule `tsan`: first build with
+```
+make fclean tsan
+```
+and run Codexion as usual. On some machines Codexion has to be run with
+```
+setarch -R ./codexion <arguments>
+```
+The flag `-R`, or `--addr-no-randomize`, [disables randomization of the virtual address space](#ref_setarch).
+
+Don't forget `fclean` when you want to build the program without ThreadSanitizer again.
 
 #### DRD
+
 For DRD, run
 ```
 valgrind --tool=drd ./codexion <arguments>
 ```
 
 #### Helgrind
-For Helgrind
+
+[It is known](#ref_hg_bug) that Helgrind can flag false positives when the function `pthread_cond_timedwait()` is used, which I did. 
+
+If you still want to use it, run
 ```
 valgrind --tool=helgrind ./codexion <arguments>
 ```
-
-#### ThreadSanitizer
-For ThreadSanitizer, there is a `make` rule `tsan`: first build with
-```
-make fclean tsan
-```
-Then run Codexion with
-```
-setarch -R ./codexion <arguments>
-```
-The flag `-R`, or `--addr-no-randomize`, disables randomization of the virtual address space. Don't forget `fclean` when you want to build the program without ThreadSanitizer again.
+similarly to DRD.
 
 ## Thread Synchronization Mechanisms
 
@@ -90,7 +98,7 @@ There is a pthread condition for each dongle. This will get a broadcast if the d
 
 ### Deadlock Prevention
 
-The Coffman conditions are necessary conditions for a deadlock to occur in a system. If we can break at least one of them, our system can't deadlock.
+The [Coffman conditions](#ref_gfg_coffm) are necessary conditions for a deadlock to occur in a system. If we can break at least one of them, our system can't deadlock.
 
 *Mutual Exclusion:* The dongles can be used by only one coder at a time. So this one holds.
 
@@ -124,12 +132,13 @@ As said, there's a mutex for logs. This prevents interleaving of log messages.
 
 ## Resources
 
-* <https://www.geeksforgeeks.org/c/multithreading-in-c/>
-* <https://en.wikipedia.org/wiki/Dining_philosophers_problem>
-* <https://www.geeksforgeeks.org/computer-networks/conditions-for-deadlock-in-distributed-system/>
-* <https://valgrind.org/docs/manual/hg-manual.html>
-* <https://valgrind.org/docs/manual/drd-manual.html>
-* <https://clang.llvm.org/docs/ThreadSanitizer.html>
-* `man setarch`
+* <a id="ref_wikip_philo"></a><https://en.wikipedia.org/wiki/Dining_philosophers_problem>
+* <a id="ref_gfg_multithr"></a><https://www.geeksforgeeks.org/c/multithreading-in-c/>
+* <a id="ref_gfg_coffm"></a><https://www.geeksforgeeks.org/computer-networks/conditions-for-deadlock-in-distributed-system/>
+* <a id="ref_tsan"></a><https://clang.llvm.org/docs/ThreadSanitizer.html>
+* <a id="ref_drd"></a><https://valgrind.org/docs/manual/drd-manual.html>
+* <a id="ref_hg"></a><https://valgrind.org/docs/manual/hg-manual.html>
+* <a id="ref_setarch"></a>`man setarch`
+* <a id="ref_hg_bug"></a><https://bugs.kde.org/show_bug.cgi?id=392331>
 
 LLMs (Claude and a bit of Gemini) were used to bounce ideas, to help with pthread concepts and syntax, setting up the Makefile and debugging.
