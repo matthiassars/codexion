@@ -60,7 +60,7 @@ Then run Codexion with
 ```
 setarch -R ./codexion <arguments>
 ```
-The flag `-R`, or `--addr-no-randomize`, disables randomization of the virtual address space. () Don't forget `fclean` when you want to build the program without ThreadSanitizer again.
+The flag `-R`, or `--addr-no-randomize`, disables randomization of the virtual address space. Don't forget `fclean` when you want to build the program without ThreadSanitizer again.
 
 ## Thread Synchronization Mechanisms
 
