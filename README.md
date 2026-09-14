@@ -26,7 +26,7 @@ Run it with
 ```
 ./codexion <number_of_coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <number_of_compiles_required> <dongle_cooldown_time> <scheduler>
 ```
-The arguments (except for `scheduler`) must be integers &ge; 0. Times are in milliseconds. `scheduler` can be `fifo` (first in first out) or `edf` (earliest deadline first).
+The arguments (except for `scheduler`) must be integers &ge; 0 (&le; 9 digits). Times are in milliseconds. `scheduler` can be `fifo` (first in first out) or `edf` (earliest deadline first).
 
 This will print a series of log messages to the standard output, describing state changes of the coders.
 

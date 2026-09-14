@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 16:00:03 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/14 11:50:20 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ static void	print_syntax_error(char *program_name)
 		"%s <number_of_coders> <time_to_burnout> <time_to_compile> "
 		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
 		"<dongle_cooldown_time> {fifo | edf}\n"
-		"The first 7 arguments must be integers >= 0. "
+		"The first 7 arguments must be integers >= 0 (<= 9 digits). "
 		"Times are in milliseconds.\n", program_name);
 }
 
@@ -54,7 +54,7 @@ int	main(int argc, char **argv)
 	}
 	if (init_coders_dongles(&cdxn) != 0)
 	{
-		fprintf(stderr, "Error\n");
+		fprintf(stderr, "Memory allocation error\n");
 		free_coders_dongles(&cdxn);
 		return (1);
 	}
