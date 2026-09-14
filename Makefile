@@ -1,25 +1,25 @@
-NAME        := codexion
+NAME		:=	codexion
 
-SRC_DIR     := src
-INC_DIR     := include
-BUILD_DIR   := build
+SRC_DIR		:=	src
+INC_DIR		:=	include
+BUILD_DIR	:=	build
 
-CC          := cc
-CFLAGS      := -Wall -Wextra -Werror -pthread -I$(INC_DIR)
-LDFLAGS     := -pthread
+CC			:=	cc
+CFLAGS		:=	-Wall -Wextra -Werror -pthread -I$(INC_DIR)
+LDFLAGS		:=	-pthread
 
-SRCS        := main.c \
-               init_free.c \
-               string_util.c \
-               clock_util.c \
-               threads.c \
-               coder.c \
-               queue.c \
-               dongle.c \
-               monitor.c \
-               log.c
+SRCS		:=	main.c \
+				init_free.c \
+				string_util.c \
+				clock_util.c \
+				threads.c \
+				coder.c \
+				queue.c \
+				dongle.c \
+				monitor.c \
+				log.c
 
-OBJS        := $(SRCS:%.c=$(BUILD_DIR)/%.o)
+OBJS		:=	$(SRCS:%.c=$(BUILD_DIR)/%.o)
 
 all: $(NAME)
 
@@ -32,8 +32,8 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-tsan: CFLAGS  += -fsanitize=thread
-tsan: LDFLAGS += -fsanitize=thread
+tsan: CFLAGS	+= -fsanitize=thread
+tsan: LDFLAGS	+= -fsanitize=thread
 tsan: $(NAME)
 
 clean:
