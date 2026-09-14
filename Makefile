@@ -32,6 +32,10 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
+tsan: CFLAGS  += -fsanitize=thread
+tsan: LDFLAGS += -fsanitize=thread
+tsan: $(NAME)
+
 clean:
 	rm -rf $(BUILD_DIR)
 

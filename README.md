@@ -37,14 +37,30 @@ For example:
 
 ### Check for Data Races
 
-The program should run without any threading errors. This can be checked with Helgrind:
-```
-valgrind --tool=helgrind ./codexion <arguments>
-```
-or DRD:
+The program should run without any threading errors. This can be checked with DRD, Helgrind or ThreadSanitizer.
+
+#### DRD
+For DRD, run
 ```
 valgrind --tool=drd ./codexion <arguments>
 ```
+
+#### Helgrind
+For Helgrind
+```
+valgrind --tool=helgrind ./codexion <arguments>
+```
+
+#### ThreadSanitizer
+For ThreadSanitizer, there is a `make` rule `tsan`: first build with
+```
+make fclean tsan
+```
+Then run Codexion with
+```
+setarch -R ./codexion <arguments>
+```
+The flag `-R`, or `--addr-no-randomize`, disables randomization of the virtual address space. () Don't forget `fclean` when you want to build the program without ThreadSanitizer again.
 
 ## Thread Synchronization Mechanisms
 
@@ -113,5 +129,7 @@ As said, there's a mutex for logs. This prevents interleaving of log messages.
 * <https://www.geeksforgeeks.org/computer-networks/conditions-for-deadlock-in-distributed-system/>
 * <https://valgrind.org/docs/manual/hg-manual.html>
 * <https://valgrind.org/docs/manual/drd-manual.html>
+* <https://clang.llvm.org/docs/ThreadSanitizer.html>
+* `man setarch`
 
 LLMs (Claude and a bit of Gemini) were used to bounce ideas, to help with pthread concepts and syntax, setting up the Makefile and debugging.
