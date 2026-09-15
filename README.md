@@ -37,7 +37,7 @@ For example:
 
 ### Check for Data Races
 
-The program should run without any threading errors. This can be checked with [ThreadSanitizer](#ref_tsan) and the Valgrind tools [DRD](#ref_drd) and [Helgrind](#ref_hg) (although there's an issue with that one).
+The program should run without any threading errors. This can be checked with [ThreadSanitizer](#ref_tsan) and the Valgrind tools [DRD](#ref_drd) and [Helgrind](#ref_hg) (although there's an issue with the latter one).
 
 #### ThreadSanitizer
 
@@ -62,7 +62,7 @@ valgrind --tool=drd ./codexion <arguments>
 
 #### Helgrind
 
-[It is known](#ref_hg_bug) that Helgrind can flag false positives for certain glibc versions when the function `pthread_cond_timedwait()` is used, which is used in this project.
+[It is known](#ref_hg_bug) that Helgrind can flag false positives for certain glibc versions when the function `pthread_cond_timedwait()` is used, which it is in this project.
 
 If you still want to use it, you can run
 ```
@@ -78,7 +78,7 @@ For an unsuppressed check, leave out the `--suppressions` flag.
 
 As said, there's a thread for each coder, plus a monitoring thread.
 
-A coder thread goes through a cycle of acquiring dongles, compiling, releasing dongles, debugging and refactoring.
+A coder thread goes through a cycle of waiting for the dongles, taking them, compiling, releasing the dongles, debugging, refactoring and enqueueing for the dongles again.
 
 The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out or if all the coders have reached their target. Furthermore, it checks the dongle's cooldown times and updates their cooldown state.
 
@@ -86,7 +86,7 @@ In the coder thread, `pthread_cond_timedwait()` is used for the coding, debuggin
 
 `pthread_cond_timedwait()` is used rather than `usleep()`, because otherwise the program keeps waiting for the coders to finish what they're doing.
 
-Since `pthread_condattr_setclock()` is not allowed by the subject text, the default clock is used, which is `CLOCK_REALTIME`. (It's unlikely that it happens, but it's good to know that this clock can jump if the system clock is adjusted (NTP sync, manual change)).
+Since `pthread_condattr_setclock()` is not allowed according to the subject text, the default clock is used: `CLOCK_REALTIME`. (It's unlikely that it happens, but it's good to know that this clock can jump if the system clock is adjusted by an NTP synchronization or a  manual change.)
 
 ### Mutexes
 
@@ -96,7 +96,7 @@ There is also a mutex for the log messages, and one for reading and changing the
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately, which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately, which could catch the struct mid-update, the struct is copied in one locked operation. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
@@ -114,7 +114,7 @@ The [Coffman conditions](#ref_gfg_coffm) are necessary conditions for a deadlock
 
 *No Preemption:* Coders can't take dongles away from each other. This one holds.
 
-*Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even-numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd-numbered coders it's the other way around. Hence, a situation where coders would wait for each other in a circle doesn't occur. So this condition is broken.
+*Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers to dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even-numbered coders (starting from 0) `dongle1` is assigned to the dongle on their left and `dongle2` to the dongle on their right; for odd-numbered coders it's the other way around. Hence, a situation where coders would wait for each other in a circle doesn't occur. So this condition is broken.
 
 Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with odd index is queued first. (Even index in the code, actually, because there we count from 0.) This breaks circularity, so this Coffman condition is broken here too.
 
