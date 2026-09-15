@@ -6,7 +6,7 @@
 
 "Codexion" is a variation of the ["Dining Philosophers Problem"](#ref_wikip_philo).
 
-Here, we have a number of coders in a circle, with one USB dongle placed between each adjacent pair of coders. They alternately compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left an right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
+Here, we have a number of coders in a circle, with one USB dongle placed between each adjacent pair of coders. They alternately compile, debug, or refactor. To compile, they need two dongles, and they can take the ones left and right from them. If a dongle is used by one coder, it cannot be used by their neighbor. The dongles need to cool down after being used.
 
 The coders pitifully burn out of boredom if they haven't been compiling for too long. The simulation ends when all coders have done a certain number of compilations, or when a poor coder burns out.
 
@@ -62,13 +62,13 @@ valgrind --tool=drd ./codexion <arguments>
 
 #### Helgrind
 
-[It is known](#ref_hg_bug) that Helgrind can flag false positives for certain glibc versions when the function `pthread_cond_timedwait()` is used, which I did. 
+[It is known](#ref_hg_bug) that Helgrind can flag false positives for certain glibc versions when the function `pthread_cond_timedwait()` is used, which is used in this project.
 
 If you still want to use it, you can run
 ```
 valgrind --tool=helgrind --suppressions=codexion_hg.supp ./codexion <arguments>
 ```
-The false positives are then suppressed; the file `codexion_hg.supp` contains the corresponding function stack.
+The false positives are then suppressed; the file `codexion_hg.supp` contains the corresponding function stack. (This might only work for certain combinations of versions of Valgrind and glibc)
 
 For an unsuppressed check, leave out the `--suppressions` flag.
 
@@ -82,19 +82,25 @@ A coder thread goes through a cycle of acquiring dongles, compiling, releasing d
 
 The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out or if all the coders have reached their target. Furthermore, it checks the dongle's cooldown times and updates their cooldown state.
 
+In the coder thread, `pthread_cond_timedwait()` is used for the coding, debugging and refactoring states. With this, one waits either for the coder to be finished, or for a broadcast, which is sent when the simulation is done.
+
+`pthread_cond_timedwait()` is used rather than `usleep()`, because otherwise the program keeps waiting for the coders to finish what they're doing.
+
+Since `pthread_condattr_setclock()` is not allowed by the subject text, the default clock is used, which is `CLOCK_REALTIME`. (It's unlikely that it happens, but it's good to know that this clock can jump if the system clock is adjusted (NTP sync, manual change)).
+
 ### Mutexes
 
-For each coder and for each dongle there's a mutex for reading and writing their state.
+For each coder and for each dongle, there's a mutex for reading and writing their state.
 
 There is also a mutex for the log messages, and one for reading and changing the `is_finished` flag.
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately, which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
-There is a pthread condition `wakeup_cond` for each dongle and each coder. A dongle's will get a broadcast if the dongle's state is changed: on enqueue and on release. A broadcast is done to all `wakeup_cond` if the monitoring thread signals the simulation is over.
+There is a pthread condition `wakeup_cond` for each dongle and each coder. A dongle's `wakeup_cond` will get a broadcast when the dongle's state is changed: on enqueue and on release. A broadcast is done to all `wakeup_cond` if the monitoring thread signals the simulation is over.
 
 ## Blocking Cases Handled
 
@@ -104,25 +110,25 @@ The [Coffman conditions](#ref_gfg_coffm) are necessary conditions for a deadlock
 
 *Mutual Exclusion:* The dongles can be used by only one coder at a time. So this one holds.
 
-*Hold and Wait:* The coders wait for both dongles to be free; only then they take them. This one is broken.
+*Hold and Wait:* The coders wait for both dongles to be free; only then do they take them. This one is broken.
 
 *No Preemption:* Coders can't take dongles away from each other. This one holds.
 
-*Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
+*Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even-numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd-numbered coders it's the other way around. Hence, a situation where coders would wait for each other in a circle doesn't occur. So this condition is broken.
 
-Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with odd index is queued first. (The one with even index in the code, actually, because there we count from 0.) This breaks circularity, so also here this Coffman condition is broken.
+Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with odd index is queued first. (Even index in the code, actually, because there we count from 0.) This breaks circularity, so this Coffman condition is broken here too.
 
 ### Starvation Prevention
 
-FIFO and EDF scheduling gives the best burnout prevention, given the time parameters are feasible.
+FIFO and EDF scheduling give the best burnout prevention, given the time parameters are feasible.
 
-To make sure coders aren't waiting for each other unnecessarily in the beginning, the dongles' queues are initialized with the codes with even indices (odd indices in the code) first. Thus as many coders as possible can start coding right away.
+To make sure coders aren't waiting for each other unnecessarily in the beginning, the dongles' queues are initialized with the coders with even indices (odd indices in the code) first. Thus as many coders as possible can start coding right away.
 
-The coders take their dongles under a double mutex lock for both dongles. That means that if a coder has only taken dongle, their neighbor cannot sneakily take the other dongle first. This prevents unnecessary waiting during the run.
+The coders take their dongles under a double mutex lock for both dongles. That means that if a coder has only taken one dongle, their neighbor cannot sneakily take the other dongle first. This prevents unnecessary waiting during the run.
 
 ### Cooldown Handling
 
-The dongle's cooldown period is implemented by using the function `pthread_cond_timedwait()`. This waits for either a condition to be triggered, or a timeout to be passed: in this case we take dongle's cooldown time.
+The dongle's cooldown period is implemented by using the function `pthread_cond_timedwait()`. One waits either for a broadcast, which is sent when the dongle's state is changed (en- or dequeueing) or when the simulation is done, or for the dongle's cooldown period to have passed.
 
 ### Burnout Detection
 
@@ -147,4 +153,4 @@ As said, there's a mutex for logs. This prevents interleaving of log messages.
 * <a id="ref_setarch"></a>`man setarch`
 * <a id="ref_hg_bug"></a><https://bugs.kde.org/show_bug.cgi?id=392331>
 
-LLMs (Claude and a bit of Gemini) were used to bounce ideas, to help with pthread concepts and syntax, setting up the Makefile and debugging.
+LLMs (Claude and a bit of Gemini) were used to bounce ideas, help with pthread concepts and syntax, set up the Makefile, and debug.
