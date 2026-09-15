@@ -1,0 +1,16 @@
+{
+   <bug-392331>
+   Helgrind:Misc
+   fun:pthread_cond_signal_WRK
+   fun:pthread_cond_signal@*
+   fun:__pthread_cond_wait_common
+   fun:pthread_cond_timedwait@@GLIBC_2.3.2
+   fun:pthread_cond_timedwait_WRK
+   fun:pthread_cond_timedwait@*
+   fun:wait_for_dongle
+   fun:acquire_dongles
+   fun:coder_routine
+   fun:mythread_wrapper
+   fun:start_thread
+   fun:clone
+}

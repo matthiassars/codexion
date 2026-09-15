@@ -64,11 +64,13 @@ valgrind --tool=drd ./codexion <arguments>
 
 [It is known](#ref_hg_bug) that Helgrind can flag false positives when the function `pthread_cond_timedwait()` is used, which I did. 
 
-If you still want to use it, run
+If you still want to use it, you can run
 ```
-valgrind --tool=helgrind ./codexion <arguments>
+valgrind --tool=helgrind --suppressions=codexion_hg.supp ./codexion <arguments>
 ```
-similarly to DRD.
+The false positives are then suppressed, the file `codexion_hg.supp` contains the corresponding function stack.
+
+For an unsuppressed run, leave out the `--suppressions` flag.
 
 ## Thread Synchronization Mechanisms
 
@@ -108,11 +110,15 @@ The [Coffman conditions](#ref_gfg_coffm) are necessary conditions for a deadlock
 
 *Circular wait:*  The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers a dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even numbered coders (starting from 0) `dongle1` is assigned to the dongle to their left and `dongle2` to the dongle to their right; for odd numbered coders it's the other way around. Hence, a situation where coders waiting for each other in a circle doesn't occur. So this condition is broken.
 
-Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with lower index is queued first. This breaks circularity, so also here this Coffman condition is broken.
+Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with odd index is queued first. (The one with even index in the code, actually, because there we count from 0.) This breaks circularity, so also here this Coffman condition is broken.
 
 ### Starvation Prevention
 
-Burnout is prevented by FIFO and EDF scheduling, given feasible time parameters.
+FIFO and EDF scheduling gives the best burnout prevention, given the time parameters are feasible.
+
+To make sure coders aren't waiting for each other unnecessarily in the beginning, the dongles' queues are initialized with the codes with even indices (odd indices in the code) first. Thus as many coders as possible can start coding right away.
+
+The coders take their dongles under a double mutex lock for both dongles. That means that if a coder has only taken dongle, their neighbor cannot sneakily take the other dongle first. This prevents unnecessary waiting during the run.
 
 ### Cooldown Handling
 

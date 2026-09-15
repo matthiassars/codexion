@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 17:38:06 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 11:09:05 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ int	cmp_coders(t_coder *coder1, t_coder *coder2)
 	if (coder1_d.burnout_deadline == coder2_d.burnout_deadline)
 	{
 		if (coder1_d.n_compiles == coder2_d.n_compiles)
-			return (coder1->id <= coder2->id);
+			return (coder1->id % 2 != 0);
 		return (coder1_d.n_compiles < coder2_d.n_compiles);
 	}
 	return (coder1_d.burnout_deadline < coder2_d.burnout_deadline);

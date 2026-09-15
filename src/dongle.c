@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/01 11:03:16 by msars             #+#    #+#             */
-/*   Updated: 2026/09/13 22:23:55 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 10:59:38 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,8 @@ static int	get_dongle_is_available(t_dongle *dongle, t_coder *coder)
 static void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 {
 	pthread_mutex_lock(&dongle->lock);
-	while (((!get_dongle_is_available(dongle, coder)
-				|| coder->dongle1 == coder->dongle2) && !get_is_finished(cdxn)))
+	while ((!(get_dongle_is_available(dongle, coder)
+				&& coder->dongle1 != coder->dongle2) && !get_is_finished(cdxn)))
 		pthread_cond_timedwait(&dongle->wakeup_cond,
 			&dongle->lock, &dongle->cooled_down_time);
 	pthread_mutex_unlock(&dongle->lock);
@@ -41,6 +41,8 @@ static void	wait_for_dongle(t_cdxn *cdxn, t_dongle *dongle, t_coder *coder)
 
 static void	take_dongle(t_cdxn *cdxn, t_dongle *dongle)
 {
+	if (get_is_finished(cdxn))
+		return ;
 	dongle->coder = queue_pop(dongle->queue);
 	log_message(cdxn, dongle->coder, "has taken a dongle");
 }
