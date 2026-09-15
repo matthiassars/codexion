@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/15 11:49:54 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 11:58:24 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,7 +104,6 @@ void	destroy_mutex_cond(t_cdxn *cdxn);
 void	*coder_routine(void *arg);
 
 // dongle
-void	enqueue_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 void	acquire_dongles(t_cdxn *cdxn, t_coder *coder);
 void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
 
@@ -112,6 +111,7 @@ void	release_dongle(t_cdxn *cdxn, t_dongle *dongle);
 void	queue_push_fifo(t_coder **queue, t_coder *coder);
 void	queue_push_edf(t_coder **queue, t_coder *coder);
 t_coder	*queue_pop(t_coder **queue);
+void	enqueue_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle);
 
 // monitor
 int		get_is_finished(t_cdxn *cdxn);

@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/03 16:11:39 by msars             #+#    #+#             */
-/*   Updated: 2026/09/15 11:09:05 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 11:59:13 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,4 +64,15 @@ t_coder	*queue_pop(t_coder **queue)
 	queue[0] = queue[1];
 	queue[1] = NULL;
 	return (coder);
+}
+
+void	enqueue_dongle(t_cdxn *cdxn, t_coder *coder, t_dongle *dongle)
+{
+	pthread_mutex_lock(&dongle->lock);
+	if (cdxn->scheduler_type == FIFO)
+		queue_push_fifo(dongle->queue, coder);
+	else
+		queue_push_edf(dongle->queue, coder);
+	pthread_cond_broadcast(&dongle->wakeup_cond);
+	pthread_mutex_unlock(&dongle->lock);
 }
