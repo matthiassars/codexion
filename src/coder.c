@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:34:42 by msars             #+#    #+#             */
-/*   Updated: 2026/09/15 11:49:47 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 13:08:56 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,18 +28,18 @@ static void	incr_n_compiles(t_coder *coder)
 
 static void	do_thing(t_cdxn *cdxn, t_coder *coder, char *thing, time_t duration)
 {
-	t_timespec	ts;
+	t_timespec	time_done;
 	int			is_done;
 
 	if (get_is_finished(cdxn))
 		return ;
-	set_deadline(&ts, duration);
+	set_deadline(&time_done, duration);
 	log_message(cdxn, coder, thing);
 	pthread_mutex_lock(&coder->lock);
 	is_done = 0;
 	while (!is_done && !get_is_finished(cdxn))
 		is_done = pthread_cond_timedwait(
-				&coder->wakeup_cond, &coder->lock, &ts);
+				&coder->wakeup_cond, &coder->lock, &time_done);
 	pthread_mutex_unlock(&coder->lock);
 }
 
