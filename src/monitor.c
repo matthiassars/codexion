@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/31 20:41:17 by msars             #+#    #+#             */
-/*   Updated: 2026/09/15 11:49:38 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 19:19:25 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ static int	check_if_finished(t_cdxn *cdxn)
 			log_message(cdxn, cdxn->coders + i, "is burned out");
 			return (1);
 		}
-		if (coder_d.n_compiles < cdxn->n_compiles_req)
+		if (coder_d.n_compilations < cdxn->n_compilations_req)
 			finished = 0;
 		i++;
 	}

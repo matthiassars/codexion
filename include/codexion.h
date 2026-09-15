@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:05 by msars             #+#    #+#             */
-/*   Updated: 2026/09/15 11:58:24 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 19:19:26 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ struct s_dongle
 struct s_coder_data
 {
 	time_t	burnout_deadline;
-	int		n_compiles;
+	int		n_compilations;
 };
 
 struct s_coder
@@ -70,7 +70,7 @@ struct s_cdxn
 	int					compile_time;
 	int					debug_time;
 	int					refactor_time;
-	int					n_compiles_req;
+	int					n_compilations_req;
 	int					cooldown_time;
 	t_scheduler_type	scheduler_type;
 	t_coder				*coders;

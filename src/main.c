@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:02:57 by msars             #+#    #+#             */
-/*   Updated: 2026/09/14 11:50:20 by msars            ###   ########.fr       */
+/*   Updated: 2026/09/15 19:19:25 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ static int	parse_input(int argc, char **argv, t_cdxn *cdxn)
 	cdxn->compile_time = atoi(argv[3]);
 	cdxn->debug_time = atoi(argv[4]);
 	cdxn->refactor_time = atoi(argv[5]);
-	cdxn->n_compiles_req = atoi(argv[6]);
+	cdxn->n_compilations_req = atoi(argv[6]);
 	cdxn->cooldown_time = atoi(argv[7]);
 	if (strcmp(argv[8], "fifo") == 0)
 		cdxn->scheduler_type = FIFO;
@@ -36,7 +36,7 @@ static void	print_syntax_error(char *program_name)
 {
 	fprintf(stderr, "Invalid syntax. Usage:\n"
 		"%s <number_of_coders> <time_to_burnout> <time_to_compile> "
-		"<time_to_debug> <time_to_refactor> <number_of_compiles_required> "
+		"<time_to_debug> <time_to_refactor> <number_of_compilations_required> "
 		"<dongle_cooldown_time> {fifo | edf}\n"
 		"The first 7 arguments must be integers >= 0 (<= 9 digits). "
 		"Times are in milliseconds.\n", program_name);
