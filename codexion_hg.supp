@@ -1,5 +1,19 @@
 {
-   <bug-392331>
+   <bug-pthread_cond_timedwait-cluster>
+   Helgrind:Misc
+   obj:/usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so
+   fun:__pthread_cond_wait_common
+   fun:pthread_cond_timedwait@@GLIBC_2.3.2
+   obj:/usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so
+   fun:wait_for_dongle
+   fun:acquire_dongles
+   fun:coder_routine
+   obj:/usr/libexec/valgrind/vgpreload_helgrind-amd64-linux.so
+   fun:start_thread
+   fun:clone
+}
+{
+   <bug-pthread_cond_timedwait-laptop>
    Helgrind:Misc
    fun:pthread_cond_signal_WRK
    fun:pthread_cond_signal@*
