@@ -62,15 +62,15 @@ valgrind --tool=drd ./codexion <arguments>
 
 #### Helgrind
 
-[It is known](#ref_hg_bug) that Helgrind can flag false positives when the function `pthread_cond_timedwait()` is used, which I did. 
+[It is known](#ref_hg_bug) that Helgrind can flag false positives for certain glibc versions when the function `pthread_cond_timedwait()` is used, which I did. 
 
 If you still want to use it, you can run
 ```
 valgrind --tool=helgrind --suppressions=codexion_hg.supp ./codexion <arguments>
 ```
-The false positives are then suppressed, the file `codexion_hg.supp` contains the corresponding function stack.
+The false positives are then suppressed; the file `codexion_hg.supp` contains the corresponding function stack.
 
-For an unsuppressed run, leave out the `--suppressions` flag.
+For an unsuppressed check, leave out the `--suppressions` flag.
 
 ## Thread Synchronization Mechanisms
 
@@ -90,11 +90,11 @@ There is also a mutex for the log messages, and one for reading and changing the
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in its own lil' struct: `is_working`, `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compiles`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately which could catch the struct mid-update, the whole struct is copied in one locked operation in `check_if_finished()`. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
-There is a pthread condition for each dongle. This will get a broadcast if the dongle's state is changed: on enqueue, on release and on the end of a cooldown period. A broadcast is done to all of the dongles' conditions if the monitoring thread signals the simulation is over.
+There is a pthread condition `wakeup_cond` for each dongle and each coder. A dongle's will get a broadcast if the dongle's state is changed: on enqueue and on release. A broadcast is done to all `wakeup_cond` if the monitoring thread signals the simulation is over.
 
 ## Blocking Cases Handled
 
@@ -122,11 +122,11 @@ The coders take their dongles under a double mutex lock for both dongles. That m
 
 ### Cooldown Handling
 
-The dongles' cooldown times are monitored in the monitoring thread. Their `cooling_down` flag is then set to `0` if they're cooled down and a condition is broadcast. This is then read by the function `dongle_available()`, which is read in the neighboring coders' threads.
+The dongle's cooldown period is implemented by using the function `pthread_cond_timedwait()`. This waits for either a condition to be triggered, or a timeout to be passed: in this case we take dongle's cooldown time.
 
 ### Burnout Detection
 
-The monitoring thread also monitors if one of the coders is burned out and if all the coders have reached their target.
+The monitoring thread monitors if one of the coders is burned out and if all the coders have reached their target.
 
 If this is detected, the flag `is_finished` in `struct s_cdxn` is set to `1` and the thread is finished. The flag is read in the coder threads and the loops in there are stopped. Furthermore, a condition is broadcast to all the dongles, which is received in the waiting loops (where the coders wait for the dongles), so there's no unnecessary waiting at the end of the simulation.
 
