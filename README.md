@@ -82,11 +82,11 @@ A coder thread goes through a cycle of waiting for the dongles, taking them, com
 
 The monitoring thread checks if the simulation is finished, i.e. if one of the coders is burned out or if all the coders have reached their target. Furthermore, it checks the dongle's cooldown times and updates their cooldown state.
 
-In the coder thread, `pthread_cond_timedwait()` is used for the coding, debugging and refactoring states. With this, one waits either for the coder to be finished, or for a broadcast, which is sent when the simulation is done.
+In the coder thread, `pthread_cond_timedwait()` is used for the compiling, debugging and refactoring states. With this, one waits either for the coder to be finished, or for a broadcast, which is sent when the simulation is done.
 
 `pthread_cond_timedwait()` is used rather than `usleep()`, because otherwise the program keeps waiting for the coders to finish what they're doing.
 
-Since `pthread_condattr_setclock()` is not allowed according to the subject text, the default clock is used: `CLOCK_REALTIME`. (It's unlikely that it happens, but it's good to know that this clock can jump if the system clock is adjusted by an NTP synchronization or a  manual change.)
+Since `pthread_condattr_setclock()` is not allowed according to the subject text, the default clock is used: `CLOCK_REALTIME`. (It's unlikely that it happens, but it's good to know that this clock can jump if the system clock is adjusted by an NTP synchronization or a manual change.)
 
 ### Mutexes
 
@@ -96,7 +96,7 @@ There is also a mutex for the log messages, and one for reading and changing the
 
 The mutexes are always locked before reading or writing and unlocked after, to prevent data races.
 
-For example: the coder's state is put in its own lil' struct: `burnout_deadline` and `n_compilations`. This is written by the coder thread and read by the monitor thread in `check_if_finished()`. Rather than reading each field separately, which could catch the struct mid-update, the struct is copied in one locked operation. The data is then evaluated after unlocking, so the mutex is held only long enough to get a consistent snapshot. The monitor thread never blocks other threads while it does the burnout-deadline comparison.
+For example: the coder's state, `burnout_deadline` and `n_compilations`, is written by the coder thread and read by the monitor thread in `check_if_finished()`. Before writing, the mutex `cdxn->coders[i].lock` is locked, and unlocked after. Thus the monitor thread never blocks other threads while it does the burnout-deadline comparison.
 
 ### Conditions
 
@@ -114,7 +114,7 @@ The [Coffman conditions](#ref_gfg_coffm) are necessary conditions for a deadlock
 
 *No Preemption:* Coders can't take dongles away from each other. This one holds.
 
-*Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index' parity (even or odd). Each `t_coder` struct has two pointers to dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even-numbered coders (starting from 0) `dongle1` is assigned to the dongle on their left and `dongle2` to the dongle on their right; for odd-numbered coders it's the other way around. Hence, a situation where coders would wait for each other in a circle doesn't occur. So this condition is broken.
+*Circular wait:* The order of enqueueing for the left and right dongles depends on the coder's index parity (even or odd). Each `t_coder` struct has two pointers to dongle structs (`s_dongle *`): `dongle1` and `dongle2`. During the initialization of the coders and the dongles, for even-numbered coders (starting from 0) `dongle1` is assigned to the dongle on their left and `dongle2` to the dongle on their right; for odd-numbered coders it's the other way around. Hence, a situation where coders would wait for each other in a circle doesn't occur. So this condition is broken.
 
 Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemented in case the burnout deadlines are equal: the coder with odd index is queued first. (Even index in the code, actually, because there we count from 0.) This breaks circularity, so this Coffman condition is broken here too.
 
@@ -122,7 +122,7 @@ Furthermore, for the case of EDF scheduling, a tie-breaker condition is implemen
 
 FIFO and EDF scheduling give the best burnout prevention, given the time parameters are feasible.
 
-To make sure coders aren't waiting for each other unnecessarily in the beginning, the dongles' queues are initialized with the coders with even indices (odd indices in the code) first. Thus as many coders as possible can start coding right away.
+To make sure coders aren't waiting for each other unnecessarily in the beginning, the dongles' queues are initialized with the coders with even indices (odd indices in the code) first. Thus as many coders as possible can take dongles and start compiling right away.
 
 The coders take their dongles under a double mutex lock for both dongles. That means that if a coder has only taken one dongle, their neighbor cannot sneakily take the other dongle first. This prevents unnecessary waiting during the run.
 
@@ -134,7 +134,7 @@ The dongle's cooldown period is implemented by using the function `pthread_cond_
 
 The monitoring thread monitors if one of the coders is burned out and if all the coders have reached their target.
 
-If this is detected, the flag `is_finished` in `struct s_cdxn` is set to `1` and the thread is finished. The flag is read in the coder threads and the loops in there are stopped. Furthermore, a condition is broadcast to all the dongles, which is received in the waiting loops (where the coders wait for the dongles), so there's no unnecessary waiting at the end of the simulation.
+If this is detected, the flag `is_finished` in `struct s_cdxn` is set to `1` and the thread is finished. The flag is read in the coder threads and the loops within them are stopped. Furthermore, a condition is broadcast to all the dongles, which is received in the waiting loops (where the coders wait for the dongles), so there's no unnecessary waiting at the end of the simulation.
 
 The monitoring thread sleeps 1 ms each cycle. With this, we reach a precision below 10 ms.
 
