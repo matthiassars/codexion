@@ -6,7 +6,7 @@
 /*   By: msars <msars@student.42berlin.de>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/30 10:03:01 by msars             #+#    #+#             */
-/*   Updated: 2026/09/14 11:50:45 by msars            ###   ########.fr       */
+/*   Updated: 2026/10/01 17:08:54 by msars            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 static int	str_is_numeric(char *str)
 {
-	if (strlen(str) > 9)
+	if (strlen(str) >= 9)
 		return (0);
 	while (*str)
 	{
